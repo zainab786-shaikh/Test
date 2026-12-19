@@ -1,42 +1,7 @@
-<div class="sidebar-overlay" [class.open]="isSidebarOpen" (click)="toggleSidebar()"></div>
+<app-student-layout [schoolId]="schoolId" [standardId]="standardId" [studentId]="studentId">
+  <span page-header>Subjects <span class="highlight">Overview</span></span>
 
-<div class="dashboard-wrapper">
-
-  <aside class="sd-sidebar" [class.open]="isSidebarOpen">
-    <div class="sd-logo">📚 LearnZy</div>
-    <nav class="sd-nav">
-      <a *ngFor="let item of menuItems" [routerLink]="item.path" routerLinkActive="active"
-        [routerLinkActiveOptions]="{exact: false}" class="sd-nav-item">
-        <svg class="sd-nav-icon" [attr.viewBox]="item.viewBox" xmlns="http://www.w3.org/2000/svg">
-          <path fill="currentColor" [attr.d]="item.svgPath"></path>
-        </svg>
-        <span>{{item.label}}</span>
-      </a>
-      <a class="sd-nav-item mobile-close-btn" (click)="toggleSidebar()">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        <span>Close</span>
-      </a>
-    </nav>
-  </aside>
-
-
-  <main class="sd-main">
-    <header class="sd-header">
-      <div class="header-left">
-        <button class="mobile-menu-btn" (click)="toggleSidebar()">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
-            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
-        </button>
-        <div class="sd-welcome">Subjects <span class="highlight">Overview</span></div>
-      </div>
-    </header>
-
-    <div class="sd-content">
-      <div class="sd-section-title" style="margin-bottom: 24px;">Welcome, {{studentName}}!</div>
+      <div class="sd-section-title">Welcome, {{studentName}}!</div>
 
 
       <div class="sd-cards-row" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
@@ -204,6 +169,4 @@
 
       </div>
 
-    </div>
-  </main>
-</div>
+</app-student-layout>

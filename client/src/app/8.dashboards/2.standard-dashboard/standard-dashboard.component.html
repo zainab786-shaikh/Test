@@ -22,11 +22,11 @@
         </div>
       </div>
       <div class="section-content chart-content">
-        <plotly-plot
-          *ngIf="perfOverallPlotter"
-          [data]="perfOverallPlotter.barData"
-          [layout]="perfOverallPlotter.barLayout"
-        ></plotly-plot>
+        <app-performance-bar
+          *ngIf="perfOverall !== undefined"
+          [value]="perfOverall"
+          title="Overall Performance"
+        ></app-performance-bar>
       </div>
     </div>
   </section>

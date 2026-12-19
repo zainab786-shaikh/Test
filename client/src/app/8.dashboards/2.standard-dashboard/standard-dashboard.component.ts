@@ -3,8 +3,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
 
-import * as PlotlyJS from 'plotly.js-dist-min';
-import { PlotlyModule } from 'angular-plotly.js';
 import { DashboardServiceHelper } from '../dashboard.component.servicehelper';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -13,13 +11,11 @@ import {
   IChildNode,
   UtilProgressBarComponent,
 } from '../0.utils/1.progress-bar/progress-bar.component';
-import { BarPlotter } from '../dashboard.component.servicePlotter';
+import { PerformanceBarComponent } from '../0.utils/2.performance-bar/performance-bar.component';
 import { ProgressService } from '../../4.progress/progress.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
-
-PlotlyModule.plotlyjs = PlotlyJS;
 
 @Component({
   selector: 'app-standard-dashboard',
@@ -27,11 +23,11 @@ PlotlyModule.plotlyjs = PlotlyJS;
     CommonModule,
     MatCardModule,
     MatTableModule,
-    PlotlyModule,
     MatExpansionModule,
     MatProgressBarModule,
     MatTooltipModule,
     UtilProgressBarComponent,
+    PerformanceBarComponent,
   ],
   templateUrl: './standard-dashboard.component.html',
   styleUrl: './standard-dashboard.component.css',
@@ -41,7 +37,6 @@ export class StandardDashboardComponent {
   standardId: number = 1;
 
   perfOverall!: number;
-  perfOverallPlotter!: BarPlotter;
 
   perfPerSubject!: IChildNode[];
   perfPerStudent!: IChildNode[];
@@ -85,11 +80,6 @@ export class StandardDashboardComponent {
         .getAllStandard(this.schoolId, this.standardId)
         .subscribe((data) => {
           this.perfOverall = this.serviceHelper.getOverallPerformance(data);
-          this.perfOverallPlotter = new BarPlotter(
-            [this.perfOverall],
-            [0],
-            'Overall Performance'
-          );
 
           let perfPerSubjectTemp = this.serviceHelper.getPerfPerSubject(data);
           this.perfPerSubject = perfPerSubjectTemp.map((eachSubject) => {

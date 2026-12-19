@@ -194,11 +194,6 @@
 }
 
 
-::ng-deep plotly-plot .js-plotly-plot {
-  border-radius: var(--r-sm);
-}
-
-
 @media (max-width: 768px) {
   .dashboard-container {
     padding: var(--s-16);

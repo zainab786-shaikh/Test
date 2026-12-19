@@ -11,9 +11,6 @@ import { StudentDashboardComponent } from './8.dashboards/3.student-dashboard/st
 import { StandardDashboardComponent } from './8.dashboards/2.standard-dashboard/standard-dashboard.component';
 import { SchoolDashboardComponent } from './8.dashboards/1.school-dashboard/school-dashboard.component';
 import { LoginComponent } from './0.login/login.component';
-import { QuizComponent } from './9.evaluation/3.quiz/quiz.component';
-import { FillBlankComponent } from './9.evaluation/4.fillblank/fillblank.component';
-import { TrueFalseComponent } from './9.evaluation/5.truefalse/truefalse.component';
 import { EvaluationComponent } from './9.evaluation/1.evaluation/evaluation.component';
 import { LessonSectionComponent } from './7.lessonsection/lessonsection.component';
 
@@ -56,7 +53,6 @@ export const routes: Routes = [
     path: 'teacher/school/:schoolId/standard/:standardId',
     component: TeacherComponent,
   },
-  { path: 'standard', component: StandardComponent },
   { path: 'subject/standard/:standardId', component: SubjectComponent },
   { path: 'lesson/subject/:subjectId', component: LessonComponent },
   {

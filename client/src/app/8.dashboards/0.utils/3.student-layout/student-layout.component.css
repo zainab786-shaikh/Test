@@ -1,0 +1,233 @@
+:host {
+  --primary: #6366F1;
+  --primary-dark: #4F46E5;
+  --secondary: #F43F5E;
+  --accent: #10B981;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --border-light: #E2E8F0;
+
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-48: 48px;
+  --s-64: 64px;
+
+  --r-sm: 12px;
+  --r-lg: 24px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+
+  --transition: 200ms ease-in-out;
+
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Roboto', sans-serif;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+.dashboard-wrapper {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.sd-sidebar {
+  width: 280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border-light);
+  padding: var(--s-32) var(--s-24);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-sm);
+}
+
+.sd-logo {
+  font-weight: 800;
+  font-size: 1.8rem;
+  margin-bottom: var(--s-48);
+  color: var(--primary);
+  padding-left: var(--s-8);
+  line-height: 1.2;
+}
+
+.sd-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  flex: 1;
+}
+
+.sd-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  padding: var(--s-16) var(--s-24);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  border: 1px solid transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.sd-nav-btn {
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sd-nav-item:hover {
+  background: rgba(99, 102, 241, 0.04);
+  color: var(--primary);
+  transform: translateX(4px);
+}
+
+.sd-nav-item.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.sd-nav-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.sd-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.sd-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sd-main::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 4px;
+}
+
+.sd-header {
+  padding: var(--s-48) var(--s-64) var(--s-24);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+}
+
+.sd-welcome {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.sd-welcome :is(.highlight) {
+  color: var(--primary);
+}
+
+.sd-content {
+  padding: 0 var(--s-64) var(--s-64);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-48);
+}
+
+.mobile-menu-btn {
+  display: none;
+  cursor: pointer;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 20;
+}
+
+.mobile-close-btn {
+  display: none;
+  margin-top: auto;
+  color: var(--secondary);
+}
+
+@media (max-width: 768px) {
+  .sd-sidebar {
+    position: fixed;
+    top: 0;
+    left: -320px;
+    height: 100vh;
+    width: 280px;
+    transition: left 0.3s ease;
+  }
+
+  .sd-sidebar.open {
+    left: 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar-overlay.open {
+    display: block;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-sm);
+    padding: var(--s-8);
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-close-btn {
+    display: flex;
+  }
+
+  .sd-header,
+  .sd-content {
+    padding: var(--s-24);
+  }
+
+  .sd-welcome {
+    font-size: 1.8rem;
+  }
+}
