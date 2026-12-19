@@ -81,48 +81,74 @@ export class LoginComponent {
     const { username, password } = this.loginForm.value;
     this.loginService.validate(username, password).subscribe({
       next: (apiResponse: any) => {
+        const userInfo = apiResponse?.user || apiResponse;
+        if (apiResponse && !apiResponse.user && userInfo) {
+          apiResponse.user = { ...userInfo };
+        }
         if (apiResponse && apiResponse.token) {
           this.authService.setAuthData(apiResponse);
         }
-        const userInfo = apiResponse?.user || apiResponse;
         if (userInfo) {
           if (userInfo?.role == 'admin') {
             this.router.navigate(['admin']);
           } else if (userInfo?.role == 'principal') {
             this.router.navigate(['school-dashboard']);
           } else if (userInfo?.role == 'teacher') {
-            this.loginService
-              .getTeacherAdhaar(userInfo.adhaar)
-              .subscribe((teacher) => {
-                apiResponse.user.school = teacher.school;
-                apiResponse.user.standard = teacher.standard;
-                this.authService.setAuthData(apiResponse);
-                this.router.navigate([
-                  'standard-dashboard',
-                  'school',
-                  teacher.school,
-                  'standard',
-                  teacher.standard
-                ]);
-              });
+            if ((this.loginService as any).getTeacherAdhaar) {
+              (this.loginService as any)
+                .getTeacherAdhaar(userInfo.adhaar)
+                .subscribe({
+                  next: (teacher: any) => {
+                    apiResponse.user.school = teacher.school;
+                    apiResponse.user.standard = teacher.standard;
+                    if (apiResponse.token) this.authService.setAuthData(apiResponse);
+                    this.router.navigate([
+                      'standard-dashboard',
+                      'school',
+                      teacher.school,
+                      'standard',
+                      teacher.standard
+                    ]);
+                  },
+                  error: () => {
+                    this.router.navigate(['school-dashboard']);
+                  }
+                });
+            } else {
+              this.router.navigate(['school-dashboard']);
+            }
           } else if (userInfo?.role == 'student') {
             this.loginService
               .getByAdhaar(userInfo.adhaar)
-              .subscribe((student) => {
-                apiResponse.user.school = student.school;
-                apiResponse.user.standard = student.standard;
-                apiResponse.user.studentId = student.Id;
-                this.authService.setAuthData(apiResponse);
-                this.router.navigate([
-                  'student-dashboard',
-                  'school',
-                  student.school,
-                  'standard',
-                  student.standard,
-                  'student',
-                  student.Id,
-                ]);
+              .subscribe({
+                next: (student: any) => {
+                  if (student) {
+                    apiResponse.user.school = student.school;
+                    apiResponse.user.standard = student.standard;
+                    apiResponse.user.studentId = student.Id;
+                    if (apiResponse.token) {
+                      this.authService.setAuthData(apiResponse);
+                    }
+                    this.router.navigate([
+                      'student-dashboard',
+                      'school',
+                      student.school,
+                      'standard',
+                      student.standard,
+                      'student',
+                      student.Id,
+                    ]);
+                  } else {
+                    this.errorMessage = 'Student profile not found.';
+                    this.isLoading = false;
+                  }
+                },
+                error: () => {
+                  this.errorMessage = 'Failed to load student details. Please try again.';
+                  this.isLoading = false;
+                }
               });
+            return;
           } else {
             this.errorMessage = 'Invalid role or unexpected response';
           }
