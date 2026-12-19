@@ -14,6 +14,7 @@ import {
   tap,
 } from 'rxjs/operators';
 import { IFillInTheBlank, IQuiz, ITrueFalse, IShortQuestion } from './evaluation.service.model';
+import { WebAiService } from '../core/ai/web-ai.service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +23,7 @@ export class EvaluationService {
   private apiBaseUrl = 'http://localhost:3000/v1';
   private apiUrl = 'http://localhost:3000/v1/lessonsection';
   private baseUrl = `http://localhost:11434/api/generate`;
-  private abortController: AbortController | null = null;
+  private isGenerating = false;
   private chatContextSource = new BehaviorSubject<string>('');
   chatContext$ = this.chatContextSource.asObservable();
 
@@ -41,7 +42,7 @@ export class EvaluationService {
     Authorization: 'Bearer Token', 
   });
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private webAi: WebAiService) {}
 
   getLessonExplanation(lessonSectionId: number): Observable<string> {
     return this.http.get<string>(
@@ -172,76 +173,57 @@ export class EvaluationService {
 
   generateResponse(prompt: string): Observable<string> {
     return new Observable((observer) => {
-      this.stopGeneration(); 
-      this.abortController = new AbortController();
+      this.stopGeneration();
+      this.isGenerating = true;
 
-      const requestBody = {
-        model: 'ministral-3:3b',
-        prompt: prompt,
-        stream: true,
-      };
+      const context = this.chatContextSource.value;
 
-      fetch(this.baseUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody),
-        signal: this.abortController.signal,
-      })
-        .then(async (response) => {
-          const reader = response.body?.getReader();
-          const decoder = new TextDecoder();
-          let buffer = '';
-
-          if (!reader) {
-            observer.error('Failed to read stream');
-            return;
-          }
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const parts = buffer.split('\n');
-            buffer = parts.pop() || ''; 
-
-            parts.forEach((jsonString) => {
-              try {
-                if (jsonString.trim()) {
-                  const jsonResponse = JSON.parse(jsonString);
-                  observer.next(jsonResponse.response); 
-                  if (jsonResponse.done) observer.complete();
-                }
-              } catch (error) {
-                console.error('⚠️ Error parsing JSON:', error, jsonString);
-              }
-            });
+      (async () => {
+        try {
+          for await (const chunk of this.webAi.chatStream([], prompt, context)) {
+            if (!this.isGenerating) {
+              console.log('⛔ Request aborted by user');
+              break;
+            }
+            observer.next(chunk);
           }
           observer.complete();
-        })
-        .catch((error) => {
-          if (error.name === 'AbortError') {
+        } catch (error) {
+          if (!this.isGenerating) {
             console.log('⛔ Request aborted by user');
+            observer.complete();
           } else {
-            observer.error('Streaming error: ' + error);
+            observer.error('WebAI streaming error: ' + error);
           }
-        });
+        } finally {
+          this.isGenerating = false;
+        }
+      })();
     });
   }
 
   stopGeneration() {
-    if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
+    if (this.isGenerating) {
+      this.isGenerating = false;
       console.log('⛔ Generation stopped.');
     }
   }
 
   aiCompareText(answer: string, user_answer: string): Observable<{ match: boolean }> {
-    return this.http.post<{ match: boolean }>(`${this.apiBaseUrl}/ai/compare`,{
-      answer,
-      user_answer
-    }, {headers: this.headers});
+    return from(this.webAi.compareAnswers(answer, user_answer)).pipe(
+      map((res) => {
+        console.log(`[WebAI] Embeddings compare (${res.device}): similarity=${res.similarity.toFixed(3)}`);
+        return { match: res.similarity >= 0.72 };
+      }),
+      catchError((err) => {
+        console.warn('[WebAI] Embeddings compare failed, falling back to /ai/compare:', err);
+        return this.http.post<{ match: boolean }>(
+          `${this.apiBaseUrl}/ai/compare`,
+          { answer, user_answer },
+          { headers: this.headers }
+        );
+      })
+    );
   }
 
   ngOnDestroy() {

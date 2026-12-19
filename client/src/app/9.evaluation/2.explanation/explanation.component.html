@@ -102,6 +102,10 @@
           <mat-label>Ask a question...</mat-label>
           <input
             matInput
+            dir="ltr"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="sentences"
             [(ngModel)]="prompt"
             placeholder="Type your question here..."
             (keyup.enter)="sendQuestion()"

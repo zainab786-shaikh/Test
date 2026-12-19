@@ -69,7 +69,7 @@ async def get_and_store_information(llm, conn):
     for each_subject_detail in subject_detail:
         subject_id, subject_path, subject_name = each_subject_detail
         print(f"Subject ID: {subject_id}, Subject Path: {subject_path}, Subject Name: {subject_name}")
-        
+            
         lesson_generator = MyLessonGenerator()
         lesson_generator.initialize(llm, conn)
         lesson_info = await lesson_generator.generate(subject_id, subject_path, subject_name)

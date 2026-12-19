@@ -635,6 +635,22 @@ mat-card-title .mat-icon {
 
   .input-send-button, .input-stop-button, .input-speech-button {
     margin-top: var(--s-8);
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .input-container {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .input-question {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 0;
   }
 }
 
