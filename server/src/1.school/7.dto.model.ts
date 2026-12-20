@@ -5,6 +5,7 @@ export class DTOSchool extends Model {
   Id?: number;
   name!: string;
   address!: string;
+  institutionType?: "school" | "college" | null;
 }
 
 export const initDTOSchoolModel = (
@@ -26,6 +27,12 @@ export const initDTOSchoolModel = (
       address: {
         type: DataTypes.STRING,
         allowNull: false,
+      },
+      institutionType: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
+        field: "institution_type",
+        validate: { isIn: [["school", "college"]] },
       },
     },
     {

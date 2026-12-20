@@ -90,6 +90,7 @@ export class RepoSchoolImpl implements IRepoSchool {
       Id: srcObject.Id,
       name: srcObject.name,
       address: srcObject.address,
+      institutionType: srcObject.institutionType ?? null,
     };
   }
 }

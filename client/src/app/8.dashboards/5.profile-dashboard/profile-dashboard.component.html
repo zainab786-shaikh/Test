@@ -10,9 +10,28 @@
       </svg>
     </div>
     <div class="profile-details">
-      <h2 class="profile-name">{{ studentName }}</h2>
-      <p class="profile-meta"><strong>Adhaar Number:</strong> {{ adhaarNumber }}</p>
-      <p class="profile-meta"><strong>Sem:</strong> {{ standardName }}</p>
+      <h2 class="profile-name">{{ studentName || 'Student' }}</h2>
+      <p class="profile-meta" *ngIf="uniqueLoginId"><strong>Student ID:</strong> {{ uniqueLoginId }}</p>
+      <p class="profile-meta" *ngIf="rollNumber"><strong>Roll Number:</strong> {{ rollNumber }}</p>
+      <p class="profile-meta" *ngIf="phoneNumber"><strong>Phone:</strong> {{ phoneNumber }}</p>
+      <p class="profile-meta" *ngIf="standardName"><strong>Sem:</strong> {{ standardName }}</p>
     </div>
+  </div>
+
+  <div class="sd-stat-card border-card pw-card" *ngIf="uniqueLoginId">
+    <h3>Change Password</h3>
+    <p class="pw-hint">Minimum 8 characters with uppercase, lowercase, and a number.</p>
+
+    <div *ngIf="pwMessage" class="pw-success">{{ pwMessage }}</div>
+    <div *ngIf="pwError" class="pw-error">{{ pwError }}</div>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="pw-form">
+      <input type="password" formControlName="currentPassword" placeholder="Current password" />
+      <input type="password" formControlName="newPassword" placeholder="New password" />
+      <input type="password" formControlName="confirmPassword" placeholder="Confirm new password" />
+      <button type="submit" class="sd-btn-play" [disabled]="passwordForm.invalid || isChangingPassword">
+        {{ isChangingPassword ? 'Updating...' : 'Update Password' }}
+      </button>
+    </form>
   </div>
 </app-student-layout>

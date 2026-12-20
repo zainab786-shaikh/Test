@@ -29,7 +29,6 @@ export const routes: Routes = [
   
   { path: 'principal', redirectTo: 'school-dashboard', pathMatch: 'full' },
   { path: 'teacher', redirectTo: 'school-dashboard', pathMatch: 'full' },
-
   { path: 'school-dashboard/school/:schoolId', component: SchoolDashboardComponent },
   {
     path: 'standard-dashboard/school/:schoolId/standard/:standardId',

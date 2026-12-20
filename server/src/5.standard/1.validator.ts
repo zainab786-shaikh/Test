@@ -9,6 +9,7 @@ const standardSchema = z.object({
     .min(3)
     .max(255)
     .regex(/^[0-9A-Za-z ]+$/),
+  standardType: z.enum(["school_standard", "college_semester"]).nullable().optional(),
 });
 
 const validateStandard = (

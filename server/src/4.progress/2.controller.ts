@@ -22,6 +22,11 @@ import { validateId } from "../common/validator-id";
 import { IProgress } from "./0.model";
 import { validateProgress } from "./1.validator";
 import { IServiceProgress } from "./3.service.model";
+import {
+  authMiddleware,
+  AuthenticatedUser,
+  requireRole,
+} from "../common/middleware/auth.middleware";
 
 @controller("/progress")
 export class ControllerProgress extends BaseController {
@@ -62,7 +67,11 @@ export class ControllerProgress extends BaseController {
     }
   }
 
-  @httpGet("/school/:schoolId/standard/:standardId")
+  @httpGet(
+    "/school/:schoolId/standard/:standardId",
+    authMiddleware,
+    requireRole("admin", "principal", "teacher")
+  )
   async getAllStandard(@request() req: Request, @response() res: Response) {
     try {
       const schoolId = +req.params.schoolId;
@@ -71,6 +80,15 @@ export class ControllerProgress extends BaseController {
         schoolId,
         standardId
       );
+      const requestUser = (req as any).user as AuthenticatedUser;
+      if (
+        requestUser.role === "teacher" &&
+        (requestUser.school !== schoolId || requestUser.standard !== standardId)
+      ) {
+        return res.status(HttpStatusCode.FORBIDDEN).json({
+          message: "You are not assigned to this school standard.",
+        });
+      }
       this.logger.info("Retrieved progressList:" + progressList?.length);
 
       this.setCommonHeaders(res);

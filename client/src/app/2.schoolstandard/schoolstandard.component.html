@@ -6,14 +6,17 @@
         <mat-icon>arrow_back</mat-icon> Back
       </button>
       <div class="title-container">
-        <h1>College Semesters</h1>
-        <p class="subtitle">Manage academic semesters and branches</p>
+        <h1>{{ isSchool ? 'School Standards' : 'College Semesters' }}</h1>
+        <p class="subtitle">{{ isSchool ? 'Manage school standards, students, and teachers' : 'Manage academic semesters and branches' }}</p>
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn-secondary" (click)="openStandardCatalog()">
+        {{ isSchool ? 'Create School Standard' : 'Create College Semester' }}
+      </button>
       <button class="btn-primary" (click)="toggleForm()">
         <mat-icon>{{ isFormVisible ? 'close' : 'add' }}</mat-icon>
-        <span>{{ isFormVisible ? 'Cancel' : 'New Semester' }}</span>
+        <span>{{ isFormVisible ? 'Cancel' : (isSchool ? 'Add Standard' : 'New Semester') }}</span>
       </button>
     </div>
   </header>
@@ -28,7 +31,7 @@
           <div class="icon-wrapper">
             <mat-icon>school</mat-icon>
           </div>
-          <h2>Add College Semester</h2>
+          <h2>{{ isSchool ? 'Add School Standard' : 'Add College Semester' }}</h2>
         </div>
       </div>
       
@@ -37,7 +40,7 @@
           <div class="form-grid">
             <div class="form-group">
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Select Semester</mat-label>
+                <mat-label>{{ isSchool ? 'Select Standard' : 'Select Semester' }}</mat-label>
                 <mat-select formControlName="standard" required>
                   <mat-option *ngFor="let standard of standardList" [value]="standard.Id">
                     {{ standard.name }}
@@ -53,7 +56,7 @@
           <div class="form-actions">
             <button type="button" class="btn-secondary" (click)="toggleForm()">Cancel</button>
             <button type="submit" class="btn-primary submit-btn" [disabled]="schoolstandardForm.invalid">
-              Add Semester
+              {{ isSchool ? 'Add Standard' : 'Add Semester' }}
             </button>
           </div>
         </form>
@@ -64,7 +67,7 @@
     <div class="section-card table-section">
       <div class="section-header">
         <div class="section-title">
-          <h2>Registered Semesters</h2>
+          <h2>{{ isSchool ? 'Registered Standards' : 'Registered Semesters' }}</h2>
           <span class="badge" *ngIf="dataSource">{{ dataSource.length || 0 }}</span>
         </div>
       </div>
@@ -83,7 +86,7 @@
             <td mat-cell *matCellDef="let element" class="actions-cell">
               <div class="action-buttons">
                 
-                <button class="action-btn delete-btn" (click)="deleteSchoolStandard(element.Id)" matTooltip="Delete Semester">
+                <button class="action-btn delete-btn" (click)="deleteSchoolStandard(element.Id)" [matTooltip]="isSchool ? 'Remove Standard' : 'Delete Semester'">
                   <mat-icon>delete</mat-icon>
                 </button>
 
@@ -91,7 +94,7 @@
                   <mat-icon>people</mat-icon>
                 </button>
 
-                <button class="action-btn list-btn" (click)="onTeachers(element.Id, element.standard)" matTooltip="List Teachers">
+                <button class="action-btn list-btn" (click)="onTeachers(element.Id, element.standard)" [matTooltip]="isSchool ? 'Open Teacher Directory' : 'List Teachers'">
                   <mat-icon>person_4</mat-icon>
                 </button>
               </div>

@@ -19,6 +19,8 @@ import { IProgress } from '../../4.progress/progress.model';
 import { RouterModule } from '@angular/router'; 
 import { StandardService } from '../../5.standard/standard.service';
 import { StudentService } from '../../3.1.student/student.service';
+import { SubjectService } from '../../6.subject/subject.service';
+import { forkJoin } from 'rxjs';
 
 enum tagChildList {
   completed,
@@ -73,7 +75,8 @@ export class StudentDashboardComponent {
     private progressService: ProgressService,
     private serviceHelper: DashboardServiceHelper,
     private standardService: StandardService,
-    private studentService: StudentService
+    private studentService: StudentService,
+    private subjectService: SubjectService
   ) {
     this.route.params.subscribe((params) => {
       this.schoolId = +params['schoolId'];
@@ -81,7 +84,7 @@ export class StudentDashboardComponent {
       this.studentId = +params['studentId'];
       this.studentService.get(this.studentId).subscribe((data) => {
         this.studentName = data.name;
-        this.adhaarNumber = data.adhaar;
+        this.adhaarNumber = data.uniqueLoginId || '';
       });
       this.standardService.get(this.standardId).subscribe((data) => {
         this.standardName = data.name;
@@ -90,13 +93,34 @@ export class StudentDashboardComponent {
   }
 
   ngOnInit(): void {
-    this.serviceHelper.initializeDashboardData(this.schoolId).subscribe(() => {
-      this.progressService
-        .getAllStudent(this.schoolId, this.standardId, this.studentId)
-        .subscribe((data) => {
-          this.perfOverall = this.serviceHelper.getOverallPerformance(data);
+    this.serviceHelper.initializeDashboardData(this.schoolId, false).subscribe(() => {
+      forkJoin({
+        progress: this.progressService.getAllStudent(
+          this.schoolId,
+          this.standardId,
+          this.studentId
+        ),
+        subjects: this.subjectService.getAll(this.standardId),
+      }).subscribe(({ progress: data, subjects }) => {
+          this.perfOverall = data.length
+            ? this.serviceHelper.getOverallPerformance(data)
+            : 0;
 
-          this.perfPerSubject = this.serviceHelper.getPerfPerSubject(data);
+          const progressBySubject = new Map(
+            this.serviceHelper
+              .getPerfPerSubject(data)
+              .map((subject) => [subject.Id, subject])
+          );
+          this.perfPerSubject = subjects.map((subject) => {
+            const subjectId = subject.Id ?? 0;
+            return {
+              Id: subjectId,
+              name: subject.name,
+              score: progressBySubject.get(subjectId)?.score ?? 0,
+              expanded: false,
+              childList: [],
+            };
+          });
           this.subjectData = this.perfPerSubject.map((eachSubject) => {
             let lessonDataProgressList = data.filter(
               (eachProgress) => eachProgress.subject == eachSubject.Id
@@ -131,18 +155,34 @@ export class StudentDashboardComponent {
             (lessonSection) => lessonSection.score < 100
           );
 
-          let copiedSubjectData: IChildNode[] = JSON.parse(
-            JSON.stringify(this.pendingLessonSectionData)
-          );
-          this.nextLessonSectionData = copiedSubjectData.map((eachSubject) => {
-            let firstLesson = eachSubject.childList?.slice(0, 1);
-            if (firstLesson && firstLesson?.length > 0) {
-              let firstLessonSection = firstLesson[0].childList?.slice(0, 1);
-              firstLesson[0].childList = firstLessonSection;
-            }
-            eachSubject.childList = firstLesson;
+          this.nextLessonSectionData = this.perfPerSubject.flatMap((subject) => {
+            const nextLesson = this.serviceHelper.lessons.find((lesson) => {
+              if (lesson.subject !== subject.Id) return false;
+              const sections = this.serviceHelper.lessonsections.filter(
+                (section) => section.lesson === lesson.Id
+              );
+              return (
+                sections.length === 0 ||
+                sections.some((section) => {
+                  const sectionProgress = data.find(
+                    (progress) => progress.lessonsection === section.Id
+                  );
+                  return !sectionProgress || sectionProgress.score !== 100;
+                })
+              );
+            });
+            if (!nextLesson) return [];
 
-            return eachSubject;
+            return [{
+              ...subject,
+              childList: [{
+                Id: nextLesson.Id ?? 0,
+                name: nextLesson.name,
+                score: 0,
+                expanded: false,
+                childList: [],
+              }],
+            }];
           });
 
           
@@ -163,7 +203,7 @@ export class StudentDashboardComponent {
             this.totalLessons > 0
               ? Math.round((this.completedLessons / this.totalLessons) * 100)
               : 0;
-        });
+      });
     });
   }
 

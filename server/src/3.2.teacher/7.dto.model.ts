@@ -1,12 +1,23 @@
 import { Sequelize, Model, DataTypes } from "sequelize";
-import { ITeacher } from "./0.model";
 
 export class DTOTeacher extends Model {
   Id?: number;
   name!: string;
-  adhaar!: string;
+  adhaar?: string | null;
   school?: number;
   standard?: number;
+  user_id?: number | null;
+  unique_login_id?: string | null;
+  first_name?: string | null;
+  middle_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
+  phone_number?: string | null;
+  aadhaar_encrypted?: string | null;
+  aadhaar_hmac?: string | null;
+  account_status?: "active" | "inactive";
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 export const initDTOTeacherModel = (
@@ -27,7 +38,7 @@ export const initDTOTeacherModel = (
       },
       adhaar: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
       school: {
         type: DataTypes.INTEGER,
@@ -51,12 +62,67 @@ export const initDTOTeacherModel = (
           key: "Id",
         },
       },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        unique: true,
+      },
+      unique_login_id: {
+        type: DataTypes.CHAR(6),
+        allowNull: true,
+        unique: true,
+      },
+      first_name: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      middle_name: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      last_name: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+      },
+      email: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      phone_number: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
+      },
+      aadhaar_encrypted: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      aadhaar_hmac: {
+        type: DataTypes.CHAR(64),
+        allowNull: true,
+      },
+      account_status: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: "active",
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
     },
     {
       sequelize,
       schema: schemaName,
       tableName: "teacher",
-      timestamps: false,
+      timestamps: true,
+      createdAt: "created_at",
+      updatedAt: "updated_at",
     }
   );
 };

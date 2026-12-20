@@ -14,6 +14,7 @@ const schoolSchema = z.object({
     .min(16)
     .max(255)
     .regex(/^[A-Za-z0-9'.\/\-,() ]*$/),
+  institutionType: z.enum(["school", "college"]).nullable().optional(),
 });
 
 const validateSchool = (

@@ -118,11 +118,14 @@ export class ServiceTenant {
       throw new Error("Tenant Not Found");
     }
 
-    const { clientId, clientSecret } = tenant.authentication;
+    if (!token || token === "Token") {
+      return false;
+    }
+
     try {
-      //TODO: The following code is commented for testing only
-      //jwt.verify(token, clientSecret, { audience: clientId });
-      return true;
+      const { verifyAnyJwtToken } = await import("../middleware/auth.middleware");
+      const user = await verifyAnyJwtToken(token);
+      return Boolean(user);
     } catch (error: any) {
       this.logger.error(`Failed to validate the token: ${error.message}`);
       return false;

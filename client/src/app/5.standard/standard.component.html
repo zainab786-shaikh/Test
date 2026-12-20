@@ -2,9 +2,12 @@
   
   <header class="page-header">
     <div class="header-content">
+      <button (click)="goBack()" class="btn-ghost back-btn">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
       <div class="title-container">
-        <h1>Standard Details</h1>
-        <p class="subtitle">Manage academic standards and subjects</p>
+        <h1>Academic Structure Catalog</h1>
+        <p class="subtitle">Manage school standards and college semesters separately</p>
       </div>
     </div>
     <div class="header-actions">
@@ -39,6 +42,16 @@
                 <mat-error *ngFor="let error of getErrorMessages('name')">{{ error }}</mat-error>
               </mat-form-field>
             </div>
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Academic Structure</mat-label>
+                <mat-select formControlName="standardType">
+                  <mat-option value="school_standard">School Standard</mat-option>
+                  <mat-option value="college_semester">College Semester</mat-option>
+                  <mat-option value="existing" *ngIf="isEditMode">Keep existing setup</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
           </div>
 
           <div class="form-actions">
@@ -66,6 +79,13 @@
             <th mat-header-cell *matHeaderCellDef>Name</th>
             <td mat-cell *matCellDef="let element">
                <div class="cell-content primary-cell">{{ element.name }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="standardType">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.standardType === 'school_standard' ? 'School Standard' : element.standardType === 'college_semester' ? 'College Semester' : 'Existing setup' }}
             </td>
           </ng-container>
 

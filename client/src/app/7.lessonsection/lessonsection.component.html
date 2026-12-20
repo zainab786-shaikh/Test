@@ -1,6 +1,9 @@
 <div class="page-container">
-  <header class="page-header" *ngIf="!isFormVisible">
+  <header class="page-header">
     <div class="header-content">
+      <button (click)="goBack()" class="btn-ghost back-btn">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
       <div class="title-container">
         <h1>Lesson Section Details</h1>
         <p class="subtitle">Manage content, explanation, and interactive elements</p>
@@ -8,8 +11,8 @@
     </div>
     <div class="header-actions">
       <button class="btn-primary" (click)="toggleForm()">
-        <mat-icon>add</mat-icon>
-        <span>New Section</span>
+        <mat-icon>{{ isFormVisible ? 'close' : 'add' }}</mat-icon>
+        <span>{{ isFormVisible ? 'Cancel' : 'New Section' }}</span>
       </button>
     </div>
   </header>

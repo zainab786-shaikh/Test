@@ -23,6 +23,7 @@ import { IStandard } from '../5.standard/standard.model';
 import { MatSelectModule } from '@angular/material/select';
 import { Location } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { SchoolService } from '../1.school/school.service';
 
 
 @Component({
@@ -45,7 +46,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 export class SchoolStandardComponent implements OnInit {
   schoolId = 0;
   standard = 0;
+  institutionType: 'school' | 'college' | null = null;
   standardList: IStandard[] = [];
+  get isSchool(): boolean {
+    return this.institutionType === 'school';
+  }
 
   displayedColumns: string[] = ['name', 'actions'];
   dataSource: ISchoolStandard[] = [];
@@ -60,6 +65,7 @@ export class SchoolStandardComponent implements OnInit {
     private router: Router,
     private schoolstandardService: SchoolStandardService,
     private standardService: StandardService,
+    private schoolService: SchoolService,
     private location: Location
   ) {}
 
@@ -77,14 +83,20 @@ export class SchoolStandardComponent implements OnInit {
 
   loadSchoolStandards(): void {
     forkJoin({
+      school: this.schoolService.get(this.schoolId),
       standardList: this.standardService.getAll(),
       dataSource: this.schoolstandardService.getAll(this.schoolId),
-    }).subscribe(({ standardList, dataSource }) => {
-      this.standardList = standardList;
+    }).subscribe(({ school, standardList, dataSource }) => {
+      this.institutionType = school.institutionType ?? null;
+      this.standardList = standardList.filter((item) =>
+        this.isSchool
+          ? item.standardType === 'school_standard'
+          : item.standardType === 'college_semester' || !item.standardType
+      );
       this.dataSource = dataSource;
 
       this.dataSource = dataSource.map((item) => {
-        const standard = this.standardList.find(
+        const standard = standardList.find(
           (eachStandard) => eachStandard.Id === item.standard
         );
         return {
@@ -137,6 +149,14 @@ export class SchoolStandardComponent implements OnInit {
       'standard',
       standardId,
     ]);
+  }
+
+  openStandardCatalog(): void {
+    this.router.navigate(['/standard'], {
+      queryParams: {
+        standardType: this.isSchool ? 'school_standard' : 'college_semester',
+      },
+    });
   }
 
   onSubmit(): void {

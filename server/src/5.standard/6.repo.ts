@@ -92,6 +92,7 @@ export class RepoStandardImpl implements IRepoStandard {
     return {
       Id: srcObject.Id,
       name: srcObject.name,
+      standardType: srcObject.standardType ?? null,
     };
   }
 }

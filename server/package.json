@@ -7,6 +7,7 @@
     "clean-build": "rimraf ./dist && tsc",
     "copy-files": "npx copyfiles ./.env package.json ./dist/",
     "build": "npm run clean-build && npx tsc && npm run copy-files",
+    "migrate": "node ./dist/scripts/run-migrations.js",
     "start": "node --trace-warnings ./dist/index.js"
   },
   "keywords": [],

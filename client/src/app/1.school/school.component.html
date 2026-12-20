@@ -6,14 +6,14 @@
         <mat-icon>arrow_back</mat-icon> Logout
       </button>
       <div class="title-container">
-        <h1>College Directory</h1>
-        <p class="subtitle">Manage college details and campus locations</p>
+        <h1>School & College Directory</h1>
+        <p class="subtitle">Manage separate school and college academic structures</p>
       </div>
     </div>
     <div class="header-actions">
       <button class="btn-primary" (click)="toggleForm()">
         <mat-icon>{{ isFormVisible ? 'close' : 'add' }}</mat-icon>
-        <span>{{ isFormVisible ? 'Cancel' : 'New College' }}</span>
+        <span>{{ isFormVisible ? 'Cancel' : 'New Institution' }}</span>
       </button>
     </div>
   </header>
@@ -28,7 +28,7 @@
           <div class="icon-wrapper">
             <mat-icon>{{ isEditMode ? "edit" : "add_circle" }}</mat-icon>
           </div>
-          <h2>{{ isEditMode ? "Update College" : "Add New College" }}</h2>
+          <h2>{{ isEditMode ? "Update Institution" : "Add New Institution" }}</h2>
         </div>
       </div>
       
@@ -37,8 +37,18 @@
           <div class="form-grid">
             <div class="form-group">
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>College Name</mat-label>
-                <input matInput formControlName="name" placeholder="Enter college name" />
+                <mat-label>Institution Type</mat-label>
+                <mat-select formControlName="institutionType">
+                  <mat-option value="school">School</mat-option>
+                  <mat-option value="college">College</mat-option>
+                  <mat-option value="existing" *ngIf="isEditMode">Keep existing setup</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Institution Name</mat-label>
+                <input matInput formControlName="name" placeholder="Enter institution name" />
                 <mat-error *ngFor="let error of getErrorMessages('name')">{{ error }}</mat-error>
               </mat-form-field>
             </div>
@@ -55,7 +65,7 @@
           <div class="form-actions">
             <button type="button" class="btn-secondary" (click)="toggleForm()">Cancel</button>
             <button type="submit" class="btn-primary submit-btn" [disabled]="schoolForm.invalid">
-              {{ isEditMode ? "Save Changes" : "Create College" }}
+              {{ isEditMode ? "Save Changes" : "Create Institution" }}
             </button>
           </div>
         </form>
@@ -66,15 +76,21 @@
     <div class="section-card table-section">
       <div class="section-header">
         <div class="section-title">
-          <h2>Registered Colleges</h2>
+          <h2>Registered Institutions</h2>
           <span class="badge" *ngIf="dataSource">{{ dataSource.length }}</span>
         </div>
       </div>
 
       <div class="table-container">
         <table mat-table [dataSource]="dataSource" class="modern-table">
+          <ng-container matColumnDef="institutionType">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.institutionType || 'Existing setup' }}
+            </td>
+          </ng-container>
           <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>College Name</th>
+            <th mat-header-cell *matHeaderCellDef>Institution Name</th>
             <td mat-cell *matCellDef="let element">
                <div class="cell-content primary-cell">{{ element.name }}</div>
             </td>
@@ -94,13 +110,13 @@
             <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
             <td mat-cell *matCellDef="let element" class="actions-cell">
               <div class="action-buttons">
-                <button class="action-btn edit-btn" (click)="editSchool(element)" matTooltip="Edit college">
+                <button class="action-btn edit-btn" (click)="editSchool(element)" matTooltip="Edit institution">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="action-btn delete-btn" (click)="deleteSchool(element.Id)" matTooltip="Delete college">
+                <button class="action-btn delete-btn" (click)="deleteSchool(element.Id)" matTooltip="Delete institution">
                   <mat-icon>delete</mat-icon>
                 </button>
-                <button class="action-btn list-btn" (click)="onSchoolStandards(element.Id)" matTooltip="List Semesters">
+                <button class="action-btn list-btn" (click)="onSchoolStandards(element.Id)" [matTooltip]="element.institutionType === 'school' ? 'List Standards' : 'List Semesters'">
                   <mat-icon>list_alt</mat-icon>
                 </button>
               </div>

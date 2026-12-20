@@ -4,6 +4,7 @@ import TYPES from "./types";
 import { BaseController } from "../common/base-controller";
 import { ILogger, LoggerService } from "../common/service/logger.service";
 import { ServiceTenant } from "../common/service/tenant.service";
+import { KeycloakService } from "../common/service/keycloak.service";
 import { RequestContextProvider } from "../common/service/request-context.service";
 import { MiddlewareProvider } from "../common/service/middleware.service";
 import { Validate } from "../common/validate";
@@ -79,10 +80,12 @@ import { IServiceWorksheet } from "../11.worksheet/3.service.model";
 import { WorksheetServiceImpl } from "../11.worksheet/4.service";
 import { IRepoWorksheet, IRepoWorksheetQuestion } from "../11.worksheet/5.repo.model";
 import { RepoWorksheetImpl, RepoWorksheetQuestionImpl } from "../11.worksheet/6.repo";
+import { ControllerAuth } from "../13.auth/2.controller";
 
 const container = new Container();
 container.bind<ILogger>(TYPES.LoggerService).to(LoggerService);
 container.bind(ServiceTenant).toSelf().inSingletonScope();
+container.bind(KeycloakService).toSelf().inSingletonScope();
 container.bind(RequestContextProvider).toSelf().inSingletonScope();
 container.bind(MiddlewareProvider).toSelf().inSingletonScope();
 container.bind<Validate>(Validate).to(Validate);
@@ -175,5 +178,7 @@ container
 container
   .bind<IRepoWorksheetQuestion>(TYPES.RepoWorksheetQuestion)
   .to(RepoWorksheetQuestionImpl);
+
+container.bind<ControllerAuth>(TYPES.ControllerAuth).to(ControllerAuth);
 
 export { container };

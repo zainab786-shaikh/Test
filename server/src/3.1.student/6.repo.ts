@@ -111,6 +111,18 @@ export class RepoStudentImpl implements IRepoStudent {
       adhaar: srcObject.adhaar,
       school: srcObject.school,
       standard: srcObject.standard,
+      user_id: srcObject.user_id,
+      unique_login_id: srcObject.unique_login_id,
+      first_name: srcObject.first_name,
+      middle_name: srcObject.middle_name,
+      last_name: srcObject.last_name,
+      roll_number: srcObject.roll_number,
+      phone_number: srcObject.phone_number,
+      aadhaar_encrypted: srcObject.aadhaar_encrypted,
+      aadhaar_hmac: srcObject.aadhaar_hmac,
+      account_status: srcObject.account_status,
+      created_at: srcObject.created_at,
+      updated_at: srcObject.updated_at,
     };
   }
 }

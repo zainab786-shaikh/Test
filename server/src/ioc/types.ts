@@ -52,6 +52,9 @@ const TYPES = {
   ServiceWorksheet: Symbol("ServiceWorksheet"),
   RepoWorksheet: Symbol("RepoWorksheet"),
   RepoWorksheetQuestion: Symbol("RepoWorksheetQuestion"),
+
+  ControllerAuth: Symbol("ControllerAuth"),
+  KeycloakService: Symbol("KeycloakService"),
 };
 
 export default TYPES;

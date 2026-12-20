@@ -18,6 +18,8 @@ import { RouterModule } from '@angular/router';
 import { StandardService } from '../../5.standard/standard.service';
 import { StudentService } from '../../3.1.student/student.service';
 import { StudentLayoutComponent } from '../0.utils/3.student-layout/student-layout.component';
+import { SubjectService } from '../../6.subject/subject.service';
+import { forkJoin } from 'rxjs';
 
 enum tagChildList {
   completed,
@@ -70,6 +72,7 @@ export class SubjectDashboard2Component {
     private serviceHelper: DashboardServiceHelper,
     private standardService: StandardService,
     private studentService: StudentService,
+    private subjectService: SubjectService,
     private cdr: ChangeDetectorRef
   ) {
     this.route.params.subscribe((params) => {
@@ -78,7 +81,7 @@ export class SubjectDashboard2Component {
       this.studentId = +params['studentId'];
       this.studentService.get(this.studentId).subscribe((data) => {
         this.studentName = data.name;
-        this.adhaarNumber = data.adhaar;
+        this.adhaarNumber = data.uniqueLoginId || '';
       });
       this.standardService.get(this.standardId).subscribe((data) => {
         this.standardName = data.name;
@@ -89,33 +92,60 @@ export class SubjectDashboard2Component {
   ngOnInit(): void {
     this.cdr.detectChanges();
 
-    this.serviceHelper.initializeDashboardData(this.schoolId).subscribe(() => {
-      this.progressService
-        .getAllStudent(this.schoolId, this.standardId, this.studentId)
-        .subscribe((data) => {
-          this.perfOverall = this.serviceHelper.getOverallPerformance(data);
+    this.serviceHelper.initializeDashboardData(this.schoolId, false).subscribe(() => {
+      forkJoin({
+        progress: this.progressService.getAllStudent(
+          this.schoolId,
+          this.standardId,
+          this.studentId
+        ),
+        subjects: this.subjectService.getAll(this.standardId),
+      }).subscribe(({ progress: data, subjects }) => {
+          this.perfOverall = data.length
+            ? this.serviceHelper.getOverallPerformance(data)
+            : 0;
 
-          this.perfPerSubject = this.serviceHelper.getPerfPerSubject(data);
+          const progressBySubject = new Map(
+            this.serviceHelper
+              .getPerfPerSubject(data)
+              .map((subject) => [subject.Id, subject])
+          );
+          this.perfPerSubject = subjects.map((subject) => {
+            const subjectId = subject.Id ?? 0;
+            return {
+              Id: subjectId,
+              name: subject.name,
+              score: progressBySubject.get(subjectId)?.score ?? 0,
+              expanded: false,
+              childList: [],
+            };
+          });
           this.subjectData = this.perfPerSubject.map((eachSubject) => {
-            let lessonDataProgressList = data.filter(
-              (eachProgress) => eachProgress.subject == eachSubject.Id
+            const subjectProgress = data.filter(
+              (progress) => progress.subject === eachSubject.Id
+            );
+            const progressByLesson = new Map(
+              this.serviceHelper
+                .getPerfPerLesson(subjectProgress)
+                .map((lesson) => [lesson.Id, lesson])
             );
 
-            eachSubject.childList = this.serviceHelper.getPerfPerLesson(
-              lessonDataProgressList
-            );
-
-            eachSubject.childList?.map((eachLesson) => {
-              let lessonSectionDataProgressList = data.filter(
-                (eachProgress) =>
-                  eachProgress.subject == eachSubject.Id &&
-                  eachProgress.lesson == eachLesson.Id
-              );
-
-              eachLesson.childList = this.serviceHelper.getPerfPerLessonSection(
-                lessonSectionDataProgressList
-              );
-            });
+            eachSubject.childList = this.serviceHelper.lessons
+              .filter((lesson) => lesson.subject === eachSubject.Id)
+              .map((lesson) => {
+                const lessonProgress = subjectProgress.filter(
+                  (progress) => progress.lesson === lesson.Id
+                );
+                const lessonScore = progressByLesson.get(lesson.Id ?? 0);
+                return {
+                  Id: lesson.Id ?? 0,
+                  name: lesson.name,
+                  score: lessonScore?.score ?? 0,
+                  expanded: false,
+                  childList:
+                    this.serviceHelper.getPerfPerLessonSection(lessonProgress),
+                };
+              });
 
             return eachSubject;
           });

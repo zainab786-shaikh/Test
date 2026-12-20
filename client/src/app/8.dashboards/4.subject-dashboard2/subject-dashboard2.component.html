@@ -68,6 +68,9 @@
                           </div>
                         </div>
                       </ng-container>
+                      <p *ngIf="!lesson.childList?.length" class="empty-state">
+                        No sections have been added to this lesson yet.
+                      </p>
                     </div>
                   </div>
                 </div>

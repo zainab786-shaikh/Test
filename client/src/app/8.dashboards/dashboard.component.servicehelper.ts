@@ -7,6 +7,7 @@ import {
   from,
   map,
   mergeMap,
+  of,
   switchMap,
   toArray,
 } from 'rxjs';
@@ -50,7 +51,10 @@ export class DashboardServiceHelper {
     private lessonSectionService: LessonSectionService
   ) {}
 
-  public initializeDashboardData(inSchoolId: number): Observable<void> {
+  public initializeDashboardData(
+    inSchoolId: number,
+    includeStudents = true
+  ): Observable<void> {
     return this.schoolService.get(inSchoolId).pipe(
       switchMap((school) => {
         this.schools = [school];
@@ -61,7 +65,9 @@ export class DashboardServiceHelper {
         return forkJoin({
           standards: this.getStandards(schoolStandards),
           subjects: this.getSubjects(schoolStandards),
-          students: this.getStudents(inSchoolId, schoolStandards),
+          students: includeStudents
+            ? this.getStudents(inSchoolId, schoolStandards)
+            : of([] as IStudent[]),
         });
       }),
       switchMap(({ standards, subjects, students }) => {

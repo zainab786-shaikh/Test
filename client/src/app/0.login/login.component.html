@@ -5,61 +5,311 @@
         <mat-icon>school</mat-icon>
       </div>
       <h1 class="app-name">LearnZy</h1>
+      <p class="subtitle">
+        <ng-container *ngIf="activeView === 'member-login'">Student &amp; Teacher Sign In</ng-container>
+        <ng-container *ngIf="activeView === 'admin-login'">Admin / Principal Sign In</ng-container>
+        <ng-container *ngIf="activeView === 'first-login-password'">Change Initial Password</ng-container>
+        <ng-container *ngIf="activeView === 'forgot-id'">Recover Your 6-Digit Login ID</ng-container>
+        <ng-container *ngIf="activeView === 'forgot-password-verify' || activeView === 'forgot-password-reset'">Reset Your Password</ng-container>
+      </p>
     </div>
 
     <div class="auth-card">
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
-        <div class="form-group">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Username</mat-label>
-            <input matInput type="text" formControlName="username" required />
-            <mat-icon matSuffix class="field-icon">person</mat-icon>
-            <mat-error *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
-              Username is required
-            </mat-error>
-          </mat-form-field>
+      <!-- Mode Toggle (only on main login views) -->
+      <div class="auth-tabs" *ngIf="activeView === 'member-login' || activeView === 'admin-login'">
+        <button
+          type="button"
+          class="auth-tab"
+          [class.active]="activeView === 'member-login'"
+          (click)="switchView('member-login')"
+        >
+          Student / Teacher
+        </button>
+        <button
+          type="button"
+          class="auth-tab"
+          [class.active]="activeView === 'admin-login'"
+          (click)="switchView('admin-login')"
+        >
+          Admin
+        </button>
+      </div>
+
+      <!-- Success / Error Alerts -->
+      <div *ngIf="successMessage" class="success-alert">
+        <mat-icon>check_circle</mat-icon>
+        <span>{{ successMessage }}</span>
+      </div>
+      <div *ngIf="errorMessage" class="error-alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- 1. STUDENT / TEACHER LOGIN (Keycloak) -->
+      <form
+        *ngIf="activeView === 'member-login'"
+        [formGroup]="memberLoginForm"
+        (ngSubmit)="onMemberLogin()"
+        class="auth-form"
+      >
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>6-Digit Login ID</mat-label>
+          <input
+            matInput
+            type="text"
+            maxlength="6"
+            inputmode="numeric"
+            formControlName="uniqueLoginId"
+            placeholder="e.g. 483921"
+            required
+          />
+          <mat-icon matSuffix class="field-icon">badge</mat-icon>
+          <mat-error *ngIf="memberLoginForm.get('uniqueLoginId')?.invalid && memberLoginForm.get('uniqueLoginId')?.touched">
+            Enter your 6-digit numeric ID
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="fullName"
+            placeholder="Registered full name"
+            required
+          />
+          <mat-icon matSuffix class="field-icon">person</mat-icon>
+          <mat-error *ngIf="memberLoginForm.get('fullName')?.invalid && memberLoginForm.get('fullName')?.touched">
+            Full name is required
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword = !hidePassword"
+            aria-label="Toggle password visibility"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="memberLoginForm.get('password')?.invalid && memberLoginForm.get('password')?.touched">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <div class="recovery-links">
+          <button type="button" class="forgot-link-btn" (click)="switchView('forgot-id')">
+            Forgot ID?
+          </button>
+          <button type="button" class="forgot-link-btn" (click)="switchView('forgot-password-verify')">
+            Forgot Password?
+          </button>
         </div>
 
-        <div class="form-group">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Password</mat-label>
-            <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required
-              (input)="onPasswordInput($event)" />
-            <button mat-icon-button matSuffix *ngIf="showVisibilityIcon" (click)="hidePassword = !hidePassword"
-              [attr.aria-label]="'Toggle password visibility'" type="button">
-              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
-            </button>
-            <mat-error *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
-              Password is required
-            </mat-error>
-          </mat-form-field>
-        </div>
-
-        <!-- Forgot Password Link -->
-        <div class="forgot-password" style="display: none;">
-          <a href="#">Forgot Password?</a>
-        </div>
-
-        <button type="submit" class="btn-primary auth-submit" [disabled]="loginForm.invalid">
-          <span>Sign Into Account</span>
+        <button type="submit" class="btn-primary auth-submit" [disabled]="memberLoginForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
           <mat-icon>arrow_forward</mat-icon>
         </button>
-
-        <div *ngIf="errorMessage" class="error-alert">
-          <mat-icon>error_outline</mat-icon>
-          <span>{{ errorMessage }}</span>
-        </div>
       </form>
-    </div>
 
+      <!-- 2. EXISTING ADMIN / PRINCIPAL LOGIN (UNCHANGED) -->
+      <form
+        *ngIf="activeView === 'admin-login'"
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        class="auth-form"
+      >
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+          <input matInput type="text" formControlName="username" required />
+          <mat-icon matSuffix class="field-icon">person</mat-icon>
+          <mat-error *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+            Username is required
+          </mat-error>
+        </mat-form-field>
 
-    <div class="demo-section">
-      <p>Quick Access Demo Roles:</p>
-      <div class="demo-roles">
-        <button class="btn-demo" (click)="fillDemoCredentials('admin')" type="button">Admin</button>
-        <button class="btn-demo" (click)="fillDemoCredentials('teacher')" type="button">Teacher</button>
-        <button class="btn-demo" (click)="fillDemoCredentials('student')" type="button">Student</button>
-      </div>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            required
+            (input)="onPasswordInput($event)"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            *ngIf="showVisibilityIcon"
+            (click)="hidePassword = !hidePassword"
+            aria-label="Toggle password visibility"
+            type="button"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+
+        <button type="submit" class="btn-primary auth-submit" [disabled]="loginForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Signing in...' : 'Sign Into Account' }}</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </form>
+
+      <!-- 3. FORCED FIRST-LOGIN PASSWORD CHANGE -->
+      <form
+        *ngIf="activeView === 'first-login-password'"
+        [formGroup]="firstLoginForm"
+        (ngSubmit)="onFirstLoginPasswordSubmit()"
+        class="auth-form"
+      >
+        <p class="helper-text">
+          Choose a new password with at least 8 characters, including an uppercase letter, lowercase letter, and a number.
+        </p>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>New Password</mat-label>
+          <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="newPassword" required />
+          <button mat-icon-button matSuffix type="button" (click)="hideNewPassword = !hideNewPassword">
+            <mat-icon>{{ hideNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirm New Password</mat-label>
+          <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="confirmPassword" required />
+          <mat-error *ngIf="firstLoginForm.hasError('mismatch')">
+            Passwords do not match
+          </mat-error>
+        </mat-form-field>
+
+        <button type="submit" class="btn-primary auth-submit" [disabled]="firstLoginForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Updating...' : 'Update Password & Continue' }}</span>
+          <mat-icon>check</mat-icon>
+        </button>
+
+        <button type="button" class="forgot-link-btn back-link" (click)="switchView('member-login')">
+          Back to Sign In
+        </button>
+      </form>
+
+      <!-- 4. FORGOT ID -->
+      <form
+        *ngIf="activeView === 'forgot-id'"
+        [formGroup]="forgotIdForm"
+        (ngSubmit)="onForgotIdSubmit()"
+        class="auth-form"
+      >
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Account Type</mat-label>
+          <mat-select formControlName="accountType">
+            <mat-option value="student">Student</mat-option>
+            <mat-option value="teacher">Teacher</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Registered Aadhaar Number</mat-label>
+          <input matInput type="text" formControlName="aadhaar" placeholder="XXXX-XXXX-XXXX" required />
+          <mat-icon matSuffix class="field-icon">shield</mat-icon>
+          <mat-error *ngIf="forgotIdForm.get('aadhaar')?.invalid && forgotIdForm.get('aadhaar')?.touched">
+            Enter a valid 12-digit Aadhaar number
+          </mat-error>
+        </mat-form-field>
+
+        <div *ngIf="recoveredAccounts.length > 0" class="recovered-box">
+          <div *ngFor="let acc of recoveredAccounts" class="recovered-item">
+            <span class="recovered-role">{{ acc.accountType | titlecase }} ID:</span>
+            <strong class="recovered-id">{{ acc.uniqueLoginId }}</strong>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary auth-submit" [disabled]="forgotIdForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Verifying...' : 'Recover Login ID' }}</span>
+          <mat-icon>search</mat-icon>
+        </button>
+
+        <button type="button" class="forgot-link-btn back-link" (click)="switchView('member-login')">
+          Back to Sign In
+        </button>
+      </form>
+
+      <!-- 5. FORGOT PASSWORD STEP 1 (VERIFY) -->
+      <form
+        *ngIf="activeView === 'forgot-password-verify'"
+        [formGroup]="forgotPwVerifyForm"
+        (ngSubmit)="onForgotPasswordVerify()"
+        class="auth-form"
+      >
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>6-Digit Login ID</mat-label>
+          <input matInput type="text" maxlength="6" inputmode="numeric" formControlName="uniqueLoginId" required />
+          <mat-icon matSuffix class="field-icon">badge</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Registered Aadhaar Number</mat-label>
+          <input matInput type="text" formControlName="aadhaar" placeholder="XXXX-XXXX-XXXX" required />
+          <mat-icon matSuffix class="field-icon">shield</mat-icon>
+        </mat-form-field>
+
+        <button type="submit" class="btn-primary auth-submit" [disabled]="forgotPwVerifyForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Verifying...' : 'Verify Identity' }}</span>
+          <mat-icon>verified_user</mat-icon>
+        </button>
+
+        <button type="button" class="forgot-link-btn back-link" (click)="switchView('member-login')">
+          Back to Sign In
+        </button>
+      </form>
+
+      <!-- 6. FORGOT PASSWORD STEP 2 (SET NEW PASSWORD) -->
+      <form
+        *ngIf="activeView === 'forgot-password-reset'"
+        [formGroup]="forgotPwResetForm"
+        (ngSubmit)="onForgotPasswordReset()"
+        class="auth-form"
+      >
+        <p class="helper-text">
+          Choose a new password with at least 8 characters, including an uppercase letter, lowercase letter, and a number.
+        </p>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>New Password</mat-label>
+          <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="newPassword" required />
+          <button mat-icon-button matSuffix type="button" (click)="hideNewPassword = !hideNewPassword">
+            <mat-icon>{{ hideNewPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirm New Password</mat-label>
+          <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="confirmPassword" required />
+          <mat-error *ngIf="forgotPwResetForm.hasError('mismatch')">
+            Passwords do not match
+          </mat-error>
+        </mat-form-field>
+
+        <button type="submit" class="btn-primary auth-submit" [disabled]="forgotPwResetForm.invalid || isLoading">
+          <span>{{ isLoading ? 'Resetting...' : 'Reset Password' }}</span>
+          <mat-icon>lock_reset</mat-icon>
+        </button>
+
+        <button type="button" class="forgot-link-btn back-link" (click)="switchView('member-login')">
+          Back to Sign In
+        </button>
+      </form>
     </div>
   </div>
 </div>

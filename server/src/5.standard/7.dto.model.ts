@@ -4,6 +4,7 @@ import { IStandard } from "./0.model";
 export class DTOStandard extends Model {
   Id?: number;
   name!: string;
+  standardType?: "school_standard" | "college_semester" | null;
 }
 
 export const initDTOStandardModel = (
@@ -21,6 +22,12 @@ export const initDTOStandardModel = (
       name: {
         type: DataTypes.STRING,
         allowNull: false,
+      },
+      standardType: {
+        type: DataTypes.STRING(30),
+        allowNull: true,
+        field: "standard_type",
+        validate: { isIn: [["school_standard", "college_semester"]] },
       },
     },
     {

@@ -1,13 +1,12 @@
 <div class="page-container">
-  
   <header class="page-header">
     <div class="header-content">
       <button (click)="goBack()" class="btn-ghost back-btn">
-        <mat-icon>arrow_back</mat-icon> Logout
+        <mat-icon>arrow_back</mat-icon> Back
       </button>
       <div class="title-container">
         <h1>Teacher Management</h1>
-        <p class="subtitle">Manage teachers and faculty records</p>
+        <p class="subtitle">Register, search, and manage faculty Keycloak accounts</p>
       </div>
     </div>
     <div class="header-actions">
@@ -18,10 +17,101 @@
     </div>
   </header>
 
-  
   <main class="page-content">
-    
-    
+    <div *ngIf="errorMessage" class="alert-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Generated Credentials Display Banner -->
+    <div *ngIf="credentialsBanner" class="credentials-banner">
+      <div class="credentials-header">
+        <div>
+          <h3>{{ credentialsBanner.title }}</h3>
+          <p>Password change will be required on first login.</p>
+        </div>
+        <button type="button" class="action-btn" (click)="dismissCredentials()" matTooltip="Dismiss">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="credentials-grid">
+        <div><span>Teacher Name</span><strong>{{ credentialsBanner.name }}</strong></div>
+        <div><span>Generated Teacher ID</span><strong class="code-id">{{ credentialsBanner.uniqueLoginId }}</strong></div>
+        <div><span>Initial Password</span><strong>{{ credentialsBanner.initialPassword }}</strong></div>
+      </div>
+    </div>
+
+    <section class="section-card" aria-label="Bulk teacher registration">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Bulk Registration</h2>
+        </div>
+      </div>
+      <div class="section-content">
+        <p>Upload a CSV or XLSX file with teacher details (up to 250 rows). Files are read in this browser; Aadhaar and phone numbers are sent only with each teacher registration. Keep phone and Aadhaar columns formatted as text in spreadsheets to preserve leading zeroes.</p>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="downloadImportTemplate()">Download CSV Template</button>
+          <label class="btn-primary">
+            {{ isImporting ? 'Registering...' : 'Choose CSV or XLSX' }}
+            <input
+              type="file"
+              accept=".csv,.xlsx"
+              (change)="onBulkFileSelected($event)"
+              [disabled]="isImporting"
+              hidden
+            />
+          </label>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="!pendingCount || isImporting"
+            (click)="startBulkImport()"
+          >
+            Register {{ pendingCount }} Valid Teachers
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            *ngIf="pendingCount"
+            [disabled]="isImporting"
+            (click)="discardPendingRows()"
+          >
+            Discard Pending Rows
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            *ngIf="hasDownloadableCredentials"
+            (click)="downloadBulkCredentials()"
+          >
+            Download Successful Credentials
+          </button>
+        </div>
+        <p *ngIf="bulkResults.length" role="status">
+          {{ pendingCount }} ready,
+          {{ createdCount }} created,
+          {{ failedCount }} failed
+          <span *ngIf="isImporting">, import in progress</span>.
+          Credential downloads contain initial passwords; store and share them securely.
+        </p>
+        <div class="table-container" *ngIf="bulkResults.length">
+          <table class="modern-table">
+            <thead>
+              <tr><th>File Row</th><th>Teacher</th><th>Result</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of bulkResults">
+                <td>{{ row.sourceFile }}:{{ row.rowNumber }}</td>
+                <td>{{ row.name || '—' }}</td>
+                <td>{{ row.status }}</td>
+                <td>{{ row.message || row.credential?.uniqueLoginId || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <div class="section-card form-section" *ngIf="isFormVisible">
       <div class="section-header">
         <div class="section-title">
@@ -31,22 +121,54 @@
           <h2>{{ isEditMode ? "Update Teacher" : "Add New Teacher" }}</h2>
         </div>
       </div>
-      
+
       <div class="section-content">
         <form [formGroup]="teacherForm" (ngSubmit)="onSubmit()" class="modern-form">
           <div class="form-grid">
             <div class="form-group">
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Teacher Name</mat-label>
-                <input matInput formControlName="name" placeholder="Enter teacher full name" />
-                <mat-error *ngFor="let error of getErrorMessages('name')">{{ error }}</mat-error>
+                <mat-label>First Name</mat-label>
+                <input matInput formControlName="firstName" placeholder="First name" />
+                <mat-error *ngFor="let error of getErrorMessages('firstName')">{{ error }}</mat-error>
               </mat-form-field>
             </div>
 
             <div class="form-group">
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Aadhaar Number</mat-label>
-                <input matInput formControlName="adhaar" placeholder="Enter Aadhaar ID" />
+                <mat-label>Middle Name (Optional)</mat-label>
+                <input matInput formControlName="middleName" placeholder="Middle name" />
+                <mat-error *ngFor="let error of getErrorMessages('middleName')">{{ error }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Last Name</mat-label>
+                <input matInput formControlName="lastName" placeholder="Last name" />
+                <mat-error *ngFor="let error of getErrorMessages('lastName')">{{ error }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email Address</mat-label>
+                <input matInput type="email" formControlName="email" placeholder="teacher@school.edu" />
+                <mat-error *ngFor="let error of getErrorMessages('email')">{{ error }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Phone Number (Initial Password)</mat-label>
+                <input matInput formControlName="phoneNumber" placeholder="10-digit phone number" />
+                <mat-error *ngFor="let error of getErrorMessages('phoneNumber')">{{ error }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>{{ isEditMode ? 'Aadhaar Number (Leave blank to keep)' : 'Aadhaar Number' }}</mat-label>
+                <input matInput formControlName="adhaar" placeholder="XXXX-XXXX-XXXX" />
                 <mat-error *ngFor="let error of getErrorMessages('adhaar')">{{ error }}</mat-error>
               </mat-form-field>
             </div>
@@ -54,39 +176,67 @@
 
           <div class="form-actions">
             <button type="button" class="btn-secondary" (click)="toggleForm()">Cancel</button>
-            <button type="submit" class="btn-primary submit-btn" [disabled]="teacherForm.invalid">
-              {{ isEditMode ? "Save Changes" : "Register Teacher" }}
+            <button type="submit" class="btn-primary submit-btn" [disabled]="teacherForm.invalid || isSubmitting">
+              {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Register Teacher') }}
             </button>
           </div>
         </form>
       </div>
     </div>
 
-    
     <div class="section-card table-section">
       <div class="section-header">
         <div class="section-title">
           <h2>Registered Faculty</h2>
           <span class="badge" *ngIf="dataSource">{{ dataSource.length || 0 }}</span>
         </div>
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (input)="onSearchChange()"
+            placeholder="Search by ID, name, email, or phone..."
+          />
+        </div>
       </div>
 
       <div class="table-container">
         <table mat-table [dataSource]="dataSource" class="modern-table">
-          <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Name</th>
+          <ng-container matColumnDef="uniqueLoginId">
+            <th mat-header-cell *matHeaderCellDef>Login ID</th>
             <td mat-cell *matCellDef="let element">
-               <div class="cell-content primary-cell">{{ element.name }}</div>
+              <span class="id-chip">{{ element.uniqueLoginId || 'Legacy' }}</span>
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="adhaar">
-            <th mat-header-cell *matHeaderCellDef>Aadhaar</th>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
             <td mat-cell *matCellDef="let element">
-              <div class="cell-content secondary-cell">
-                <mat-icon class="sm-icon">badge</mat-icon>
-                <span>{{ element.adhaar }}</span>
-              </div>
+              <div class="cell-content primary-cell">{{ element.name }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="cell-content secondary-cell">{{ element.email || '—' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="phoneNumber">
+            <th mat-header-cell *matHeaderCellDef>Phone</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="cell-content secondary-cell">{{ element.phoneNumber || '—' }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="accountStatus">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-pill" [class.inactive]="element.accountStatus === 'inactive'">
+                {{ element.accountStatus === 'inactive' ? 'Inactive' : 'Active' }}
+              </span>
             </td>
           </ng-container>
 
@@ -96,6 +246,22 @@
               <div class="action-buttons">
                 <button class="action-btn edit-btn" (click)="editTeacher(element)" matTooltip="Edit Teacher">
                   <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  class="action-btn"
+                  *ngIf="element.uniqueLoginId"
+                  (click)="resetTeacherPassword(element)"
+                  matTooltip="Reset Password to Phone"
+                >
+                  <mat-icon>lock_reset</mat-icon>
+                </button>
+                <button
+                  class="action-btn"
+                  *ngIf="element.uniqueLoginId"
+                  (click)="toggleStatus(element)"
+                  [matTooltip]="element.accountStatus === 'inactive' ? 'Activate Account' : 'Deactivate Account'"
+                >
+                  <mat-icon>{{ element.accountStatus === 'inactive' ? 'check_circle' : 'block' }}</mat-icon>
                 </button>
                 <button class="action-btn delete-btn" (click)="deleteTeacher(element.Id)" matTooltip="Delete Teacher">
                   <mat-icon>delete</mat-icon>

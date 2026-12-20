@@ -17,6 +17,7 @@ import { ISchool } from './school.model';
 import { SchoolService } from './school.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Location } from '@angular/common';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-school',
@@ -30,12 +31,13 @@ import { Location } from '@angular/common';
     MatFormFieldModule,
     MatInputModule,
     MatTooltipModule,
+    MatSelectModule,
   ],
   templateUrl: './school.component.html',
   styleUrls: ['./school.component.css'],
 })
 export class SchoolComponent implements OnInit {
-  displayedColumns: string[] = ['name', 'address', 'actions'];
+  displayedColumns: string[] = ['institutionType', 'name', 'address', 'actions'];
   dataSource: ISchool[] = [];
   isFormVisible = false;
   isEditMode = false;
@@ -68,6 +70,7 @@ export class SchoolComponent implements OnInit {
   initForm(): void {
     this.schoolForm = this.fb.group({
       Id: [null, []],
+      institutionType: ['school', Validators.required],
       name: [
         '',
         [
@@ -93,13 +96,17 @@ export class SchoolComponent implements OnInit {
     this.isFormVisible = !this.isFormVisible;
     this.isEditMode = false;
     this.schoolForm.reset();
+    this.schoolForm.patchValue({ institutionType: 'school' });
   }
 
   editSchool(school: ISchool): void {
     this.isFormVisible = true;
     this.isEditMode = true;
     this.currentSchoolId = school.Id ?? null;
-    this.schoolForm.patchValue(school);
+    this.schoolForm.patchValue({
+      ...school,
+      institutionType: school.institutionType ?? 'existing',
+    });
   }
 
   deleteSchool(schoolId: number): void {
@@ -115,6 +122,7 @@ export class SchoolComponent implements OnInit {
   onSubmit(): void {
     if (this.schoolForm.valid) {
       const school = { ...this.schoolForm.value };
+      if (school.institutionType === 'existing') delete school.institutionType;
 
       if (this.isEditMode) {
         this.schoolService.edit(school).subscribe(() => {
