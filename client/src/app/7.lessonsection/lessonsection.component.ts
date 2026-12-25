@@ -45,6 +45,7 @@ export class LessonSectionComponent implements OnInit {
     'actions',
   ];
   dataSource: ILessonSection[] = [];
+  isGeneratedContent = false;
   isFormVisible = false;
   isEditMode = false;
   currentLessonSectionId: number | null = null;
@@ -75,7 +76,10 @@ export class LessonSectionComponent implements OnInit {
     this.lessonSectionService
       .getAll(this.subjectId, this.lessonId)
       .subscribe((data) => {
-        this.dataSource = data;
+        this.dataSource = data ?? [];
+        this.isGeneratedContent = this.dataSource.some(
+          (section) => section.isGenerated
+        );
       });
   }
   loadSingleLessonSection(lessonSectionId: number): Observable<ILessonSection> {

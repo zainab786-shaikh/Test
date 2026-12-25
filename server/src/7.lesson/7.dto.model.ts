@@ -2,9 +2,10 @@ import { Sequelize, Model, DataTypes } from "sequelize";
 import { ILesson } from "./0.model";
 
 export class DTOLesson extends Model {
-  Id?: number;
-  name!: string;
-  subject?: number;
+  declare Id?: number;
+  declare name: string;
+  declare subject?: number;
+  declare textbook_id?: string | null;
 }
 
 export const initDTOLessonModel = (
@@ -33,6 +34,10 @@ export const initDTOLessonModel = (
           },
           key: "Id",
         },
+      },
+      textbook_id: {
+        type: DataTypes.TEXT,
+        allowNull: true,
       },
     },
     {

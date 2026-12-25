@@ -18,6 +18,7 @@ import { HttpStatusCode } from "../common/constant/http-status-code";
 import { authMiddleware, requireRole } from "../common/middleware/auth.middleware";
 import { validateWorksheet } from "./1.validator";
 import { IServiceWorksheet } from "./3.service.model";
+import { InsufficientWorksheetQuestionsError } from "./worksheet.errors";
 
 @controller("/worksheet")
 export class ControllerWorksheet extends BaseController {
@@ -37,7 +38,7 @@ export class ControllerWorksheet extends BaseController {
     );
   }
 
-  @httpGet("/available-questions/:lessonId", authMiddleware, requireRole("teacher"))
+  @httpGet("/available-questions/:lessonId", authMiddleware, requireRole("admin"))
   async getAvailableQuestions(
     @request() req: Request,
     @response() res: Response
@@ -53,36 +54,11 @@ export class ControllerWorksheet extends BaseController {
     }
   }
 
-  @httpPost("/", authMiddleware, requireRole("teacher"), validateWorksheet)
+  @httpPost("/", authMiddleware, requireRole("admin"), validateWorksheet)
   async create(@request() req: Request, @response() res: Response) {
     try {
-      const user = (req as any).user;
-      let teacherId = user.referenceId; // use referenceId which maps to the teacher table id
-
-      if (!teacherId && user.userId) {
-        const repoLoginDetail = container.get<any>(TYPES.RepoLoginDetail);
-        const loginDetail = await repoLoginDetail.getById(user.userId);
-        if (loginDetail && loginDetail.adhaar) {
-          const repoTeacher = container.get<any>(TYPES.RepoTeacher);
-          const teacher = await repoTeacher.getByAdhaar(loginDetail.adhaar);
-          if (teacher) {
-            teacherId = teacher.Id;
-          }
-        }
-      }
-
-      if (!teacherId) {
-        return res
-          .status(HttpStatusCode.BAD_REQUEST)
-          .json({ message: "Teacher ID not found in token payload" });
-      }
-
-      const result = await this.serviceWorksheet.createWorksheet(teacherId, req.body);
+      const result = await this.serviceWorksheet.createWorksheet(null, req.body);
       this.setCommonHeaders(res);
-
-      if ("warning" in result) {
-        return res.status(HttpStatusCode.OK).json(result);
-      }
 
       res.status(HttpStatusCode.OK).json({
         message: "Worksheet generated successfully",
@@ -91,11 +67,35 @@ export class ControllerWorksheet extends BaseController {
       });
     } catch (error: any) {
       this.logger.error(error);
+      if (error instanceof InsufficientWorksheetQuestionsError) {
+        return res
+          .status(HttpStatusCode.BAD_REQUEST)
+          .json({ message: error.message });
+      }
       return this.handleError(error, res);
     }
   }
 
-  @httpGet("/download/:id", authMiddleware)
+  @httpGet("/answer-key/:paperCode", authMiddleware, requireRole("admin"))
+  async getAnswerKey(@request() req: Request, @response() res: Response) {
+    try {
+      const result = await this.serviceWorksheet.getAnswerKeyByCode(
+        String(req.params.paperCode)
+      );
+      this.setCommonHeaders(res);
+      if (!result) {
+        return res
+          .status(HttpStatusCode.NOT_FOUND)
+          .json({ message: "No answer key exists for this paper code" });
+      }
+      return res.status(HttpStatusCode.OK).json(result);
+    } catch (error: any) {
+      this.logger.error(error);
+      return this.handleError(error, res);
+    }
+  }
+
+  @httpGet("/download/:id", authMiddleware, requireRole("admin"))
   async download(@request() req: Request, @response() res: Response) {
     try {
       const id = +req.params.id;

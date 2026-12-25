@@ -40,6 +40,8 @@ export class ProgressComponent implements OnInit {
     'FillBlanks',
     'TrueFalse',
     'ShortQuestion',
+    'MatchColumns',
+    'LongAnswer',
     'School',
     'Standard',
     'Subject',
@@ -85,6 +87,8 @@ export class ProgressComponent implements OnInit {
       fillblanks: ['', [Validators.required]],
       truefalse: ['', [Validators.required]],
       shortquestion: ['', [Validators.required]],
+      matchcolumns: [null],
+      longanswer: [null],
     });
   }
 
@@ -115,6 +119,16 @@ export class ProgressComponent implements OnInit {
         fillblanks: Number(this.progressForm.value.fillblanks),
         truefalse: Number(this.progressForm.value.truefalse),
         shortquestion: Number(this.progressForm.value.shortquestion),
+        matchcolumns:
+          this.progressForm.value.matchcolumns === '' ||
+          this.progressForm.value.matchcolumns === null
+            ? null
+            : Number(this.progressForm.value.matchcolumns),
+        longanswer:
+          this.progressForm.value.longanswer === '' ||
+          this.progressForm.value.longanswer === null
+            ? null
+            : Number(this.progressForm.value.longanswer),
         school: this.schoolId,
         standard: this.standardId,
         student: this.studentId,

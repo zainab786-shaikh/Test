@@ -13,7 +13,14 @@ import {
   switchMap,
   tap,
 } from 'rxjs/operators';
-import { IFillInTheBlank, IQuiz, ITrueFalse, IShortQuestion } from './evaluation.service.model';
+import {
+  IFillInTheBlank,
+  ILongAnswer,
+  IMatchColumn,
+  IQuiz,
+  IShortQuestion,
+  ITrueFalse,
+} from './evaluation.service.model';
 import { WebAiService } from '../core/ai/web-ai.service';
 
 @Injectable({
@@ -68,9 +75,21 @@ export class EvaluationService {
     return shuffledArray;
   }
 
-  private shuffleOptions(
-    qzfb: IQuiz | IFillInTheBlank
-  ): IQuiz | IFillInTheBlank {
+  private shuffleArray<T>(values: T[]): T[] {
+    const shuffled = [...values];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const otherIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[otherIndex]] = [
+        shuffled[otherIndex],
+        shuffled[index],
+      ];
+    }
+    return shuffled;
+  }
+
+  private shuffleOptions<T extends { options: string[]; answer: number }>(
+    qzfb: T
+  ): T {
     const options = [...qzfb.options];
     const correctAnswer = options[qzfb.answer];
 
@@ -108,16 +127,33 @@ export class EvaluationService {
       })
       .pipe(
         map((response) => {
-          let fillBlanks: IFillInTheBlank[] = JSON.parse(response);
-          fillBlanks = fillBlanks.map((q) => { q.answer = q.answer - 1; return q; }); 
-          console.log(fillBlanks);
-          
-          const shuffledFillBlanks = this.shuffleQZFBArray(
-            fillBlanks
-          ) as IFillInTheBlank[];
-          return shuffledFillBlanks
-            .map((fillblank) => this.shuffleOptions(fillblank))
-            .slice(0, this.NUMBER_OF_QUESTIONS); 
+          const fillBlanks: IFillInTheBlank[] = JSON.parse(response).map(
+            (question: IFillInTheBlank) => ({
+              ...question,
+              answer:
+                typeof question.answer === 'number'
+                  ? question.answer - 1
+                  : question.answer,
+            })
+          );
+          const shuffled = this.shuffleQZFBArray(fillBlanks);
+          return shuffled
+            .map((question) => {
+              if (
+                'options' in question &&
+                question.options?.length &&
+                typeof question.answer === 'number'
+              ) {
+                return this.shuffleOptions(
+                  question as IFillInTheBlank & {
+                    options: string[];
+                    answer: number;
+                  }
+                );
+              }
+              return question;
+            })
+            .slice(0, this.NUMBER_OF_QUESTIONS) as IFillInTheBlank[];
         })
       );
   }
@@ -151,6 +187,33 @@ export class EvaluationService {
           ) as unknown) as IShortQuestion[];
           return shuffledShortQuestions.slice(0, this.NUMBER_OF_QUESTIONS);
         })
+      );
+  }
+
+  getMatchColumns(lessonSectionId: number): Observable<IMatchColumn[]> {
+    return this.http
+      .get<string>(`${this.apiUrl}/${lessonSectionId}/matchcolumns`, {
+        headers: this.headers,
+      })
+      .pipe(
+        map((response) =>
+          this.shuffleArray(JSON.parse(response) as IMatchColumn[]).slice(0, 6)
+        )
+      );
+  }
+
+  getLongAnswers(lessonSectionId: number): Observable<ILongAnswer[]> {
+    return this.http
+      .get<string>(`${this.apiUrl}/${lessonSectionId}/longanswers`, {
+        headers: this.headers,
+      })
+      .pipe(
+        map((response) =>
+          this.shuffleArray(JSON.parse(response) as ILongAnswer[]).slice(
+            0,
+            this.NUMBER_OF_QUESTIONS
+          )
+        )
       );
   }
 

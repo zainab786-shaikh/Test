@@ -6,7 +6,7 @@
     <div *ngFor="let eachQuiz of quizzes; let questionIndex = index" class="quiz-item">
       <mat-card class="sub-card" [class.disabled-card]="!isControlEnabled(questionIndex)">
         <p>{{ eachQuiz.question }}</p>
-        <p>{{ eachQuiz.answer }}</p>
+        <p class="answer-text">{{ eachQuiz.answer }}</p>
         <mat-radio-group [(ngModel)]="eachQuiz.selectedAnswer">
           <mat-radio-button
             *ngFor="let option of eachQuiz.options; let i = index"
@@ -58,7 +58,7 @@
         </div>
       </mat-card>
     </div>
-    <div class="button-container">
+    <div class="button-container evaluation-actions">
       <button
         mat-raised-button
         class="submit-button"

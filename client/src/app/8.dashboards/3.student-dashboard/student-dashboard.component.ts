@@ -102,21 +102,23 @@ export class StudentDashboardComponent {
         ),
         subjects: this.subjectService.getAll(this.standardId),
       }).subscribe(({ progress: data, subjects }) => {
-          this.perfOverall = data.length
-            ? this.serviceHelper.getOverallPerformance(data)
-            : 0;
-
-          const progressBySubject = new Map(
-            this.serviceHelper
-              .getPerfPerSubject(data)
-              .map((subject) => [subject.Id, subject])
+          const subjectIds = subjects.map((subject) => subject.Id ?? 0);
+          const curriculumSections =
+            this.serviceHelper.getCurriculumSections(subjectIds);
+          this.perfOverall = this.serviceHelper.getCurriculumPerformance(
+            subjectIds,
+            data
           );
+
           this.perfPerSubject = subjects.map((subject) => {
             const subjectId = subject.Id ?? 0;
             return {
               Id: subjectId,
               name: subject.name,
-              score: progressBySubject.get(subjectId)?.score ?? 0,
+              score: this.serviceHelper.getSubjectProgressScore(
+                subjectId,
+                data
+              ),
               expanded: false,
               childList: [],
             };
@@ -187,18 +189,29 @@ export class StudentDashboardComponent {
 
           
           
-          this.totalLessons = data.length; 
-          this.completedLessons = data.filter(
-            (lesson) => lesson.score === 100
+          this.totalLessons = curriculumSections.length;
+          this.completedLessons = curriculumSections.filter(
+            (section) =>
+              this.serviceHelper.getSectionScore(section.Id ?? 0, data) ===
+              100
           ).length;
 
-          
           this.totalSubjects = this.perfPerSubject.length;
-          this.coveredSubjects = this.perfPerSubject.filter((subject) =>
-            subject.childList?.some((lesson) => lesson.score === 100)
-          ).length;
+          this.coveredSubjects = this.perfPerSubject.filter((subject) => {
+            const subjectSections =
+              this.serviceHelper.getCurriculumSections([subject.Id]);
+            return (
+              subjectSections.length > 0 &&
+              subjectSections.every(
+                (section) =>
+                  this.serviceHelper.getSectionScore(
+                    section.Id ?? 0,
+                    data
+                  ) === 100
+              )
+            );
+          }).length;
 
-          
           this.overallProgress =
             this.totalLessons > 0
               ? Math.round((this.completedLessons / this.totalLessons) * 100)

@@ -44,7 +44,10 @@ export class FillBlankComponent implements OnInit {
     }
 
   private validate_data (data: any){
-    return data.filter((q: any) => q.answer < 0 || q.answer > 3).length === 0;
+    return data.every((q: any) =>
+      typeof q.answer === 'string' ||
+      (typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3)
+    );
   }
   private load() {
     this.evaluationService.getFillBlanks(this.lessonsectionId).subscribe((data) => {
@@ -74,19 +77,57 @@ export class FillBlankComponent implements OnInit {
   submitAnswers() {
     let calculatedScore = 0;
     this.fillBlanks.forEach((eachFillBlanks) => {
-      const isCorrect = eachFillBlanks.answer === eachFillBlanks.selectedAnswer;
+      const isCorrect =
+        typeof eachFillBlanks.answer === 'string'
+        ? eachFillBlanks.user_answer?.trim().toLowerCase() ===
+          eachFillBlanks.answer.trim().toLowerCase()
+        : eachFillBlanks.answer === eachFillBlanks.selectedAnswer;
       calculatedScore += +isCorrect; 
       eachFillBlanks.answered = true;
 
       eachFillBlanks.feedback = isCorrect
         ? "Great job! That's the correct answer."
-        : `The correct answer was "${eachFillBlanks.options[eachFillBlanks.answer]}". Keep practicing!`;
+        : `The correct answer was "${this.getCorrectAnswer(eachFillBlanks)}". Keep practicing!`;
     });
 
     this.score.emit((calculatedScore / this.fillBlanks.length) * 100);
   }
+
+  getCorrectAnswer(question: IFillBlankComponent): string {
+    if (typeof question.answer === 'string') {
+      return question.answer;
+    }
+    return question.options?.[question.answer] ?? '';
+  }
+
+  isCorrectAnswer(question: IFillBlankComponent): boolean {
+    if (typeof question.answer === 'string') {
+      return (
+        question.user_answer?.trim().toLowerCase() ===
+        question.answer.trim().toLowerCase()
+      );
+    }
+    return question.selectedAnswer === question.answer;
+  }
+
+  questionParts(question: string): [string, string] {
+    const blankIndex = question.search(/_{3,}/);
+    if (blankIndex < 0) {
+      return [question, ''];
+    }
+    const blankMatch = question.slice(blankIndex).match(/^_+/)?.[0] ?? '';
+    return [
+      question.slice(0, blankIndex),
+      question.slice(blankIndex + blankMatch.length),
+    ];
+  }
+
   isAnyAnswerSelected(): boolean {
-    return this.fillBlanks.some((question) => question.selectedAnswer !== null);
+    return this.fillBlanks.some(
+      (question) =>
+        question.selectedAnswer !== null ||
+        Boolean(question.user_answer?.trim())
+    );
   }
 
   showBot = false;
@@ -131,8 +172,8 @@ export class FillBlankComponent implements OnInit {
       return;
     }
 
-    const correctAnswer = currentQuestion.options[currentQuestion.answer];
-    const options = currentQuestion.options.join(', ');
+    const correctAnswer = this.getCorrectAnswer(currentQuestion);
+    const options = currentQuestion.options?.join(', ') ?? 'free-text answer';
 
     const contextPrompt = `
     You are an AI tutor assisting students with fill in the blanks questions with multiple options. Your role is to:
@@ -200,7 +241,7 @@ export class FillBlankComponent implements OnInit {
     if (q == null) return '';
 
     let speech = `${currentIndex + 1}. ${q.question.replace(/_+/g, "---")}. `;
-    q.options.forEach((opt: string, index: number) => {
+    q.options?.forEach((opt: string, index: number) => {
       speech += `${index + 1}: ${opt}. `;
     });
     return speech;
@@ -228,18 +269,21 @@ export class FillBlankComponent implements OnInit {
 
   processAnswer(currentIndex: number, userAnswer: string) {
     const currentQ = this.fillBlanks[currentIndex];
-    const answer = currentQ.options[currentQ.answer].toLowerCase();
+    const answer = this.getCorrectAnswer(currentQ).toLowerCase();
     const spoken = userAnswer.toLowerCase();
 
     this.evaluationService.aiCompareText(spoken, answer).subscribe(response => {
       const isCorrect = response.match;
       currentQ.answered = isCorrect;
-      currentQ.selectedAnswer = isCorrect ? currentQ.answer : null; 
+      currentQ.selectedAnswer =
+        isCorrect && typeof currentQ.answer === 'number'
+          ? currentQ.answer
+          : null;
       let text = isCorrect
         ? `Correct. ${spoken}`
         : `That is incorrect. Try again.`;
       this.fillBlanks[currentIndex].feedback = text;
-      this.fillBlanks[currentIndex].selectedAnswer = this.fillBlanks[currentIndex].answer;
+      this.fillBlanks[currentIndex].user_answer = spoken;
       this.cdr.detectChanges();
       this.readExplanation(currentIndex, text, isCorrect);
     })

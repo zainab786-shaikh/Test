@@ -126,15 +126,23 @@ mat-radio-button:hover {
 
 .correct-answer {
   font-weight: 600;
-  color: var(--accent);
+  color: #64748b;
   display: flex;
   align-items: center;
 }
 
 .wrong-answer {
-  color: var(--secondary);
+  color: #64748b;
   display: flex;
   align-items: center;
+}
+
+.answer-text {
+  color: #64748b !important;
+}
+
+::ng-deep .mat-mdc-radio-button .mdc-label {
+  color: #64748b;
 }
 
 .success-icon {
@@ -157,13 +165,13 @@ mat-radio-button:hover {
 
 .correct-feedback {
   background-color: rgba(16, 185, 129, 0.08);
-  color: #059669;
+  color: #64748b;
   border-left: 3px solid var(--accent);
 }
 
 .wrong-feedback {
   background-color: rgba(244, 63, 94, 0.08);
-  color: #E11D48;
+  color: #64748b;
   border-left: 3px solid var(--secondary);
 }
 

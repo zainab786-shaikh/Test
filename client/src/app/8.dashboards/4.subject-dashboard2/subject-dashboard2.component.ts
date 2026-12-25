@@ -105,17 +105,12 @@ export class SubjectDashboard2Component {
             ? this.serviceHelper.getOverallPerformance(data)
             : 0;
 
-          const progressBySubject = new Map(
-            this.serviceHelper
-              .getPerfPerSubject(data)
-              .map((subject) => [subject.Id, subject])
-          );
           this.perfPerSubject = subjects.map((subject) => {
             const subjectId = subject.Id ?? 0;
             return {
               Id: subjectId,
               name: subject.name,
-              score: progressBySubject.get(subjectId)?.score ?? 0,
+              score: 0,
               expanded: false,
               childList: [],
             };
@@ -124,11 +119,6 @@ export class SubjectDashboard2Component {
             const subjectProgress = data.filter(
               (progress) => progress.subject === eachSubject.Id
             );
-            const progressByLesson = new Map(
-              this.serviceHelper
-                .getPerfPerLesson(subjectProgress)
-                .map((lesson) => [lesson.Id, lesson])
-            );
 
             eachSubject.childList = this.serviceHelper.lessons
               .filter((lesson) => lesson.subject === eachSubject.Id)
@@ -136,17 +126,49 @@ export class SubjectDashboard2Component {
                 const lessonProgress = subjectProgress.filter(
                   (progress) => progress.lesson === lesson.Id
                 );
-                const lessonScore = progressByLesson.get(lesson.Id ?? 0);
+                const progressBySection = new Map(
+                  this.serviceHelper
+                    .getPerfPerLessonSection(lessonProgress)
+                    .map((section) => [section.Id, section])
+                );
+                const lessonSections = this.serviceHelper.lessonsections
+                  .filter((section) => section.lesson === lesson.Id)
+                  .map((section) => {
+                    const sectionProgress = progressBySection.get(
+                      section.Id ?? 0
+                    );
+                    return {
+                      Id: section.Id ?? 0,
+                      name: section.name,
+                      score: sectionProgress?.score ?? 0,
+                      quiz: sectionProgress?.quiz,
+                      fillblanks: sectionProgress?.fillblanks,
+                      truefalse: sectionProgress?.truefalse,
+                      shortquestion: sectionProgress?.shortquestion,
+                      matchcolumns: sectionProgress?.matchcolumns,
+                      longanswer: sectionProgress?.longanswer,
+                      expanded: false,
+                    };
+                  });
+                const lessonScore = lessonSections.length
+                  ? lessonSections.reduce(
+                      (total, section) => total + section.score,
+                      0
+                    ) / lessonSections.length
+                  : 0;
                 return {
                   Id: lesson.Id ?? 0,
                   name: lesson.name,
-                  score: lessonScore?.score ?? 0,
+                  score: lessonScore,
                   expanded: false,
-                  childList:
-                    this.serviceHelper.getPerfPerLessonSection(lessonProgress),
+                  childList: lessonSections,
                 };
               });
 
+            eachSubject.score = this.serviceHelper.getSubjectProgressScore(
+              eachSubject.Id,
+              data
+            );
             return eachSubject;
           });
 
@@ -156,18 +178,14 @@ export class SubjectDashboard2Component {
           );
           this.completedLessonSectionData = copiedSubjectData.map(
             (eachSubject) => {
-              let pendingLessonList = eachSubject.childList?.filter(
-                (eachLesson) => eachLesson.score <= 100
-              );
-              if (pendingLessonList && pendingLessonList?.length > 0) {
-                pendingLessonList.map((eachLesson) => {
-                  let pendingLessonSectionList = eachLesson.childList?.filter(
-                    (eachLessonSection) => eachLessonSection.score == 100
-                  );
-                  eachLesson.childList = pendingLessonSectionList;
-                });
-              }
-              eachSubject.childList = pendingLessonList;
+              eachSubject.childList = (eachSubject.childList ?? [])
+                .map((eachLesson) => ({
+                  ...eachLesson,
+                  childList: (eachLesson.childList ?? []).filter(
+                    (section) => section.score === 100
+                  ),
+                }))
+                .filter((eachLesson) => eachLesson.childList?.length);
 
               return eachSubject;
             }

@@ -152,6 +152,8 @@ export class RepoProgressImpl implements IRepoProgress {
       fillblanks: srcObject.fillblanks,
       truefalse: srcObject.truefalse,
       shortquestion: srcObject.shortquestion,
+      matchcolumns: srcObject.matchcolumns,
+      longanswer: srcObject.longanswer,
       school: srcObject.school,
       standard: srcObject.standard,
       student: srcObject.student,

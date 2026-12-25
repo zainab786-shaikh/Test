@@ -102,6 +102,10 @@ mat-card-title {
   margin-bottom: var(--s-16);
 }
 
+.answer-text {
+  color: #64748b !important;
+}
+
 
 .blank-dropdown {
   width: 180px;
@@ -141,6 +145,10 @@ mat-card-title {
   color: var(--primary) !important;
 }
 
+::ng-deep .mat-mdc-option .mdc-list-item__primary-text {
+  color: #64748b;
+}
+
 
 .success-icon, .error-icon {
   position: absolute;
@@ -168,13 +176,13 @@ mat-card-title {
 
 .correct-feedback {
   background-color: rgba(16, 185, 129, 0.08);
-  color: #059669;
+  color: #64748b;
   border-left: 3px solid var(--accent);
 }
 
 .wrong-feedback {
   background-color: rgba(244, 63, 94, 0.08);
-  color: #E11D48;
+  color: #64748b;
   border-left: 3px solid var(--secondary);
 }
 

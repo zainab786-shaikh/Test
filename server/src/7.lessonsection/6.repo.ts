@@ -5,6 +5,12 @@ import { IRepoLessonSection } from "./5.repo.model";
 import { DTOLessonSection } from "./7.dto.model";
 import { RequestContextProvider } from "../common/service/request-context.service";
 import { container } from "../ioc/container";
+import {
+  getTextbookLesson,
+  getTextbookSectionContent,
+  getTextbookSections,
+} from "../common/service/textbook-content";
+import { DTOLesson } from "../7.lesson/7.dto.model";
 
 @injectable()
 export class RepoLessonSectionImpl implements IRepoLessonSection {
@@ -36,6 +42,18 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
     inSubjectId: number,
     inLessonId: number
   ): Promise<ILessonSection[] | null> {
+    const lesson = await this.getLessonAlias(inSubjectId, inLessonId);
+    if (lesson?.textbook_id) {
+      const textbookLesson = await getTextbookLesson(lesson.textbook_id);
+      if (!textbookLesson) {
+        throw new Error(
+          `Mapped textbook lesson ${lesson.textbook_id} was not found`
+        );
+      }
+      return (await getTextbookSections(textbookLesson, inSubjectId, inLessonId))
+        .map((section) => ({ ...section, isGenerated: true }));
+    }
+
     const LessonSectionModel = this.getModel(DTOLessonSection);
     const foundObj = await LessonSectionModel.findAll<DTOLessonSection>({
       where: {
@@ -49,6 +67,23 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
   }
 
   async getByLessonId(inLessonId: number): Promise<ILessonSection[] | null> {
+    const lesson = await this.getLessonAlias(undefined, inLessonId);
+    if (lesson?.textbook_id) {
+      const textbookLesson = await getTextbookLesson(lesson.textbook_id);
+      if (!textbookLesson) {
+        throw new Error(
+          `Mapped textbook lesson ${lesson.textbook_id} was not found`
+        );
+      }
+      return (
+        await getTextbookSections(
+          textbookLesson,
+          lesson.subject!,
+          inLessonId
+        )
+      ).map((section) => ({ ...section, isGenerated: true }));
+    }
+
     const LessonSectionModel = this.getModel(DTOLessonSection);
     const foundObj = await LessonSectionModel.findAll<DTOLessonSection>({
       where: {
@@ -66,6 +101,18 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
       where: { Id: inLessonSectionId },
     });
     if (foundObj?.dataValues) {
+      if (foundObj.dataValues.textbook_id) {
+        const content = await getTextbookSectionContent(
+          foundObj.dataValues.textbook_id
+        );
+        return {
+          Id: foundObj.dataValues.Id,
+          subject: foundObj.dataValues.subject,
+          lesson: foundObj.dataValues.lesson,
+          ...content,
+          isGenerated: true,
+        };
+      }
       return this.convertToObject(foundObj?.dataValues);
     }
     return null;
@@ -75,6 +122,17 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
     inLessonSection: Partial<ILessonSection>,
     transaction?: Transaction
   ): Promise<ILessonSection | null> {
+    if (inLessonSection.lesson) {
+      const lesson = await this.getLessonAlias(
+        inLessonSection.subject,
+        inLessonSection.lesson
+      );
+      if (lesson?.textbook_id) {
+        throw new Error(
+          "Sections for textbook lessons are managed by the textbook generator"
+        );
+      }
+    }
     const LessonSectionModel = this.getModel(DTOLessonSection);
     const createdObj = await LessonSectionModel.create(inLessonSection, {
       transaction,
@@ -89,6 +147,12 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
     transaction?: Transaction
   ): Promise<number> {
     const LessonSectionModel = this.getModel(DTOLessonSection);
+    const existing = await LessonSectionModel.findOne<DTOLessonSection>({
+      where: { Id: lessonId },
+    });
+    if (existing?.textbook_id) {
+      throw new Error("Generated textbook sections cannot be edited in LearnZy");
+    }
 
     const [count] = await LessonSectionModel.update(inLessonSection, {
       where: { Id: lessonId },
@@ -103,6 +167,14 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
     transaction?: Transaction
   ): Promise<number> {
     const LessonSectionModel = this.getModel(DTOLessonSection);
+    const existing = await LessonSectionModel.findOne<DTOLessonSection>({
+      where: { Id: inLessonSectionId },
+    });
+    if (existing?.textbook_id) {
+      throw new Error(
+        "Generated textbook sections cannot be deleted in LearnZy"
+      );
+    }
     const count = await LessonSectionModel.destroy({
       where: { Id: inLessonSectionId },
       transaction,
@@ -121,6 +193,7 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
       shortquestion: srcObject.shortquestion,
       subject: srcObject.subject,
       lesson: srcObject.lesson,
+      isGenerated: Boolean(srcObject.textbook_id),
     };
   }
 
@@ -134,6 +207,21 @@ export class RepoLessonSectionImpl implements IRepoLessonSection {
       truefalse: srcObject.truefalse?.slice(0, 1000),
       shortquestion: srcObject.shortquestion?.slice(0, 1000),
       subject: srcObject.subject,
+      lesson: srcObject.lesson,
+      isGenerated: Boolean(srcObject.textbook_id),
     };
+  }
+
+  private async getLessonAlias(
+    subjectId: number | undefined,
+    lessonId: number
+  ): Promise<DTOLesson | null> {
+    const LessonModel = this.getModel(DTOLesson);
+    return LessonModel.findOne<DTOLesson>({
+      where: {
+        Id: lessonId,
+        ...(subjectId === undefined ? {} : { subject: subjectId }),
+      },
+    });
   }
 }

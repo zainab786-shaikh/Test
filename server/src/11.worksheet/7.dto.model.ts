@@ -2,7 +2,7 @@ import { Sequelize, Model, DataTypes } from "sequelize";
 
 export class DTOWorksheet extends Model {
   Id?: number;
-  teacher_id!: number;
+  teacher_id!: number | null;
   lesson_id!: number;
   title!: string;
   generated_at?: Date;
@@ -13,9 +13,19 @@ export class DTOWorksheetQuestion extends Model {
   Id?: number;
   worksheet_id!: number;
   student_number!: number;
+  declare paper_question_number?: number | null;
   lessonsection_id!: number;
   question_type!: string;
   question_index!: number;
+}
+
+export class DTOWorksheetPaper extends Model {
+  declare Id?: number;
+  declare worksheet_id: number;
+  declare student_number: number;
+  declare paper_code: string;
+  declare answer_key: object;
+  declare generated_at?: Date;
 }
 
 export const initDTOWorksheetModels = (
@@ -32,7 +42,7 @@ export const initDTOWorksheetModels = (
       },
       teacher_id: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: {
             schema: schemaName,
@@ -98,6 +108,10 @@ export const initDTOWorksheetModels = (
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      paper_question_number: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
       lessonsection_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -123,6 +137,59 @@ export const initDTOWorksheetModels = (
       schema: schemaName,
       tableName: "worksheet_question",
       timestamps: false,
+    }
+  );
+
+  DTOWorksheetPaper.init(
+    {
+      Id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        autoIncrement: true,
+        primaryKey: true,
+      },
+      worksheet_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+          model: {
+            schema: schemaName,
+            tableName: "worksheet",
+          },
+          key: "Id",
+        },
+        onDelete: "CASCADE",
+      },
+      student_number: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      paper_code: {
+        type: DataTypes.STRING(40),
+        allowNull: false,
+        unique: true,
+      },
+      answer_key: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+      },
+      generated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: DataTypes.NOW,
+      },
+    },
+    {
+      sequelize,
+      schema: schemaName,
+      tableName: "worksheet_paper",
+      timestamps: false,
+      indexes: [
+        {
+          unique: true,
+          fields: ["worksheet_id", "student_number"],
+        },
+      ],
     }
   );
 };

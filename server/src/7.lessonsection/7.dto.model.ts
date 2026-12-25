@@ -11,6 +11,7 @@ export class DTOLessonSection extends Model {
   shortquestion!: string;
   subject?: number;
   lesson?: number;
+  declare textbook_id?: string | null;
 }
 
 export const initDTOLessonSectionModel = (
@@ -70,6 +71,10 @@ export const initDTOLessonSectionModel = (
           },
           key: "Id",
         },
+      },
+      textbook_id: {
+        type: DataTypes.TEXT,
+        allowNull: true,
       },
     },
     {

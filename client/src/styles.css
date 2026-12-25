@@ -261,6 +261,74 @@ a.btn-ghost {
   border-top: 1px solid var(--border-light);
 }
 
+.evaluation-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: var(--s-12) !important;
+  margin-top: var(--s-24) !important;
+}
+
+.evaluation-actions > button {
+  min-width: 104px !important;
+  min-height: 48px !important;
+  padding: 0 var(--s-24) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--r-sm) !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), box-shadow var(--transition) !important;
+}
+
+.evaluation-actions > button.submit-button {
+  background: var(--primary) !important;
+  color: white !important;
+}
+
+.evaluation-actions > button.submit-button:hover:not(:disabled) {
+  background: var(--primary-dark) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.evaluation-actions > button.interactive-button {
+  background: rgba(99, 102, 241, 0.08) !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+  color: var(--primary) !important;
+}
+
+.evaluation-actions > button.interactive-button:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.15) !important;
+}
+
+.evaluation-actions > button.reset-button {
+  background: var(--bg) !important;
+  border-color: var(--border-light) !important;
+  color: var(--text-secondary) !important;
+}
+
+.evaluation-actions > button.reset-button:hover:not(:disabled) {
+  background: var(--bg-alt) !important;
+  border-color: #CBD5E1 !important;
+  color: var(--text-primary) !important;
+}
+
+.evaluation-actions > button:disabled {
+  background: var(--border-light) !important;
+  border-color: var(--border-light) !important;
+  box-shadow: none !important;
+  color: var(--text-secondary) !important;
+  cursor: not-allowed !important;
+}
+
+.evaluation-actions > button:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.3) !important;
+  outline-offset: 2px !important;
+}
+
 .full-width {
   width: 100%;
 }
@@ -303,5 +371,14 @@ a.btn-ghost {
   .section-header,
   .section-content {
     padding: var(--s-16);
+  }
+
+  .evaluation-actions {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .evaluation-actions > button {
+    width: 100% !important;
   }
 }

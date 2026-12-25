@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  color: #0f172a;
+  font-family: "Inter", "Roboto", sans-serif;
+}
+
+.quiz-container {
+  padding: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+mat-card-title {
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-size: 1.5rem;
+  font-weight: 700;
+  justify-content: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+}
+
+.match-row {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(12rem, 0.8fr) minmax(18rem, 1.2fr);
+  margin-bottom: 1rem;
+  align-items: start;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #6366f1;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.match-prompt {
+  font-weight: 500;
+  line-height: 1.5;
+  padding-top: 0.9rem;
+}
+
+.match-control mat-form-field {
+  width: 100%;
+}
+
+.match-control {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.match-control button {
+  flex: 0 0 auto;
+  margin-top: 0.5rem;
+}
+
+.voice-message {
+  color: #64748b;
+}
+
+.correct-answer {
+  color: #64748b;
+}
+
+.answer-key {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  color: #64748b;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.answer-key h3 {
+  color: #64748b;
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.answer-key ol {
+  margin-bottom: 0;
+  padding-left: 1.5rem;
+}
+
+.answer-key li {
+  line-height: 1.6;
+  margin-bottom: 0.25rem;
+}
+
+.result-message {
+  color: #64748b;
+  margin-top: 1rem;
+}
+
+.button-container {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.interactive-button {
+  background: #eef2ff !important;
+  color: #6366f1 !important;
+}
+
+.reset-button {
+  background: #f8fafc !important;
+  color: #64748b !important;
+}
+
+::ng-deep .match-options-panel .mat-mdc-option {
+  height: auto !important;
+  min-height: 56px;
+  padding-bottom: 10px;
+  padding-top: 10px;
+}
+
+::ng-deep .match-options-panel .mdc-list-item__primary-text {
+  color: #64748b;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .quiz-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .match-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .match-prompt {
+    padding-top: 0;
+  }
+
+  .match-control {
+    display: block;
+  }
+
+  .match-control button {
+    margin-top: 0;
+  }
+
+  .button-container {
+    flex-direction: column;
+  }
+}

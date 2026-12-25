@@ -78,8 +78,16 @@ import { ServiceAI } from "../9.ai_api/4.service";
 import { ControllerWorksheet } from "../11.worksheet/2.controller";
 import { IServiceWorksheet } from "../11.worksheet/3.service.model";
 import { WorksheetServiceImpl } from "../11.worksheet/4.service";
-import { IRepoWorksheet, IRepoWorksheetQuestion } from "../11.worksheet/5.repo.model";
-import { RepoWorksheetImpl, RepoWorksheetQuestionImpl } from "../11.worksheet/6.repo";
+import {
+  IRepoWorksheet,
+  IRepoWorksheetPaper,
+  IRepoWorksheetQuestion,
+} from "../11.worksheet/5.repo.model";
+import {
+  RepoWorksheetImpl,
+  RepoWorksheetPaperImpl,
+  RepoWorksheetQuestionImpl,
+} from "../11.worksheet/6.repo";
 import { ControllerAuth } from "../13.auth/2.controller";
 
 const container = new Container();
@@ -178,6 +186,9 @@ container
 container
   .bind<IRepoWorksheetQuestion>(TYPES.RepoWorksheetQuestion)
   .to(RepoWorksheetQuestionImpl);
+container
+  .bind<IRepoWorksheetPaper>(TYPES.RepoWorksheetPaper)
+  .to(RepoWorksheetPaperImpl);
 
 container.bind<ControllerAuth>(TYPES.ControllerAuth).to(ControllerAuth);
 

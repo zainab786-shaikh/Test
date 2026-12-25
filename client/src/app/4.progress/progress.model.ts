@@ -4,6 +4,8 @@ export interface IProgress {
   fillblanks: number;
   truefalse: number;
   shortquestion: number;
+  matchcolumns?: number | null;
+  longanswer?: number | null;
   score?: number; 
   school?: number;
   standard?: number;

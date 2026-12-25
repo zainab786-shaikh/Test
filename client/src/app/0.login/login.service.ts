@@ -57,12 +57,11 @@ export class LoginService {
   // KEYCLOAK STUDENT & TEACHER AUTH
   loginWithKeycloak(
     uniqueLoginId: string,
-    fullName: string,
     password: string
   ): Observable<KeycloakLoginResponse> {
     return this.http.post<KeycloakLoginResponse>(
       `${this.apiUrl}/auth/login`,
-      { uniqueLoginId, fullName, password },
+      { uniqueLoginId, password },
       { headers: this.headers }
     );
   }

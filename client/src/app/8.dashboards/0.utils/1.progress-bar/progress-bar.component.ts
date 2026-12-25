@@ -14,6 +14,8 @@ export interface IChildNode {
   fillblanks?: number;
   truefalse?: number;
   shortquestion?: number;
+  matchcolumns?: number;
+  longanswer?: number;
   expanded: boolean;
   childList?: IChildNode[] | null;
 }

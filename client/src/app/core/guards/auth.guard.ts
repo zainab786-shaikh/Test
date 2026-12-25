@@ -34,9 +34,7 @@ export function roleGuard(allowedRoles: string[]): CanActivateFn {
             return false;
         }
 
-        const userRole = authService.getUserRole();
-
-        if (userRole && allowedRoles.includes(userRole)) {
+        if (authService.hasAnyRole(allowedRoles)) {
             return true;
         }
 

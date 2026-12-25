@@ -1,5 +1,9 @@
 import { Transaction } from "sequelize";
-import { IWorksheet, IWorksheetQuestion } from "./0.model";
+import {
+  IWorksheet,
+  IWorksheetPaper,
+  IWorksheetQuestion,
+} from "./0.model";
 
 export interface IRepoWorksheet {
   create(
@@ -16,4 +20,12 @@ export interface IRepoWorksheetQuestion {
     transaction?: Transaction
   ): Promise<IWorksheetQuestion | null>;
   getByWorksheetId(inWorksheetId: number): Promise<IWorksheetQuestion[] | null>;
+}
+
+export interface IRepoWorksheetPaper {
+  create(
+    paper: Partial<IWorksheetPaper>,
+    transaction?: Transaction
+  ): Promise<IWorksheetPaper | null>;
+  getByCode(paperCode: string): Promise<IWorksheetPaper | null>;
 }

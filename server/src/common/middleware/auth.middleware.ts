@@ -166,7 +166,12 @@ export function requireRole(...allowedRoles: string[]) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    if (!allowedRoles.includes(user.role)) {
+    const userRole =
+      typeof user.role === "string" ? user.role.trim().toLowerCase() : "";
+    if (
+      !userRole ||
+      !allowedRoles.some((role) => role.trim().toLowerCase() === userRole)
+    ) {
       return res.status(403).json({
         message: "Forbidden: You do not have permission to access this resource",
       });

@@ -63,6 +63,20 @@
                 <mat-error *ngFor="let error of getErrorMessages('shortquestion')">{{ error }}</mat-error>
               </mat-form-field>
             </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Match Columns (optional)</mat-label>
+                <input type="number" matInput formControlName="matchcolumns" min="0" max="100" />
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Long Answer (optional)</mat-label>
+                <input type="number" matInput formControlName="longanswer" min="0" max="100" />
+              </mat-form-field>
+            </div>
           </div>
 
           <div class="form-actions">
@@ -106,6 +120,16 @@
           <ng-container matColumnDef="ShortQuestion">
             <th mat-header-cell *matHeaderCellDef>ShortQuestion</th>
             <td mat-cell *matCellDef="let element">{{ element.shortquestion }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="MatchColumns">
+            <th mat-header-cell *matHeaderCellDef>Match Columns</th>
+            <td mat-cell *matCellDef="let element">{{ element.matchcolumns ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="LongAnswer">
+            <th mat-header-cell *matHeaderCellDef>Long Answer</th>
+            <td mat-cell *matCellDef="let element">{{ element.longanswer ?? '—' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="School">

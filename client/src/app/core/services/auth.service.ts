@@ -76,12 +76,16 @@ export class AuthService {
   }
 
   hasRole(role: string): boolean {
-    return this.getUserRole() === role;
+    return this.getUserRole()?.trim().toLowerCase() === role.trim().toLowerCase();
   }
 
   hasAnyRole(roles: string[]): boolean {
     const userRole = this.getUserRole();
-    return userRole ? roles.includes(userRole) : false;
+    return userRole
+      ? roles.some(
+          (role) => role.trim().toLowerCase() === userRole.trim().toLowerCase()
+        )
+      : false;
   }
 
   logout(): void {

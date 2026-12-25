@@ -1,4 +1,8 @@
-import { IWorksheet } from "./0.model";
+import {
+  IWorksheet,
+  IWorksheetPaper,
+  WorksheetAnswerKey,
+} from "./0.model";
 
 export interface IServiceWorksheet {
   getAvailableQuestionsCount(
@@ -8,22 +12,18 @@ export interface IServiceWorksheet {
     TRUE_FALSE: number;
     FILL_BLANK: number;
     SHORT_ANSWER: number;
+    MATCH_COLUMNS: number;
+    LONG_ANSWER: number;
   }>;
   createWorksheet(
-    teacherId: number,
+    teacherId: number | null,
     config: {
-      title: string;
       lessonId: number;
       studentCount: number;
-      totalMarks?: number;
-      quantities: {
-        MCQ: number;
-        TRUE_FALSE: number;
-        FILL_BLANK: number;
-        SHORT_ANSWER: number;
-      };
-      allowReuse: boolean;
     }
-  ): Promise<{ warning: any } | { worksheet: IWorksheet; zipPath: string }>;
+  ): Promise<{ worksheet: IWorksheet; zipPath: string }>;
   getById(id: number): Promise<IWorksheet | null>;
+  getAnswerKeyByCode(
+    paperCode: string
+  ): Promise<{ paperCode: string; answerKey: WorksheetAnswerKey } | null>;
 }

@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { ILesson } from './lesson.model';
 import { LessonService } from './lesson.service';
+import { AuthService } from '../core/services/auth.service';
 
 @Component({
   selector: 'app-lesson',
@@ -35,17 +36,20 @@ export class LessonComponent implements OnInit {
 
   displayedColumns: string[] = ['name', 'actions'];
   dataSource: ILesson[] = [];
+  isGeneratedContent = false;
   isFormVisible = false;
   isEditMode = false;
   currentLessonId: number | null = null;
   lessonForm!: FormGroup;
+  isWorksheetAdmin = false;
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private lessonService: LessonService,
-    private location: Location
+    private location: Location,
+    private authService: AuthService
   ) {}
 
   goBack(): void {
@@ -53,6 +57,7 @@ export class LessonComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.isWorksheetAdmin = this.authService.hasRole('admin');
     this.route.params.subscribe((params) => {
       this.subjectId = +params['subjectId'];
       this.loadLessons();
@@ -62,7 +67,10 @@ export class LessonComponent implements OnInit {
 
   loadLessons(): void {
     this.lessonService.getAll(this.subjectId).subscribe((data) => {
-      this.dataSource = data;
+      this.dataSource = data ?? [];
+      this.isGeneratedContent = this.dataSource.some(
+        (lesson) => lesson.isGenerated
+      );
     });
   }
 

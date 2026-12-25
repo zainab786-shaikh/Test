@@ -15,7 +15,6 @@ export const strongPasswordSchema = z
 
 const loginSchema = z.object({
   uniqueLoginId: z.string().trim().regex(sixDigitIdRegex, "ID must be a 6-digit number"),
-  fullName: z.string().trim().min(2).max(300),
   password: z.string().min(1).max(128),
 });
 

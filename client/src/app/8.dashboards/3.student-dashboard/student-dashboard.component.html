@@ -12,7 +12,7 @@
         </div>
         <div class="sd-stat-card border-card cursor-hover">
           <span>{{coveredSubjects}} / {{totalSubjects}}</span>
-          Subjects Covered
+          Subjects Completed
         </div>
       </div>
 
@@ -68,10 +68,10 @@
 
 
       <div class="full-width-section mt-8">
-        <h3 class="sd-section-title">Overall Performance</h3>
+        <h3 class="sd-section-title">Average Assessment Score</h3>
         <div class="sd-chart-box">
           <app-performance-bar *ngIf="perfOverall !== undefined" [value]="perfOverall"
-            title="Overall Performance"></app-performance-bar>
+            title="Average Assessment Score"></app-performance-bar>
         </div>
       </div>
 

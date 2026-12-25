@@ -132,15 +132,65 @@ export class DashboardServiceHelper {
 
   
   public getOverallPerformance(progressList: IProgress[]): number {
-    const total = progressList.reduce(
-      (sum, p) => sum + p.quiz + p.fillblanks + p.truefalse + p.shortquestion,
-      0
+    const scores = progressList.flatMap((progress) =>
+      this.getAssessmentScores(progress)
     );
-    return total / (progressList.length * 4);
+    return scores.length
+      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+      : 0;
   }
 
-  
-  
+  public getCurriculumSections(subjectIds: number[]): ILessonSection[] {
+    const lessonIds = new Set(
+      this.lessons
+        .filter((lesson) => subjectIds.includes(lesson.subject ?? 0))
+        .map((lesson) => lesson.Id)
+    );
+    return this.lessonsections.filter((section) =>
+      lessonIds.has(section.lesson)
+    );
+  }
+
+  public getSectionScore(
+    sectionId: number,
+    progressList: IProgress[]
+  ): number {
+    const scores = progressList
+      .filter((progress) => progress.lessonsection === sectionId)
+      .flatMap((progress) => this.getAssessmentScores(progress));
+    return scores.length
+      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+      : 0;
+  }
+
+  public getSubjectProgressScore(
+    subjectId: number,
+    progressList: IProgress[]
+  ): number {
+    const sections = this.getCurriculumSections([subjectId]);
+    return sections.length
+      ? sections.reduce(
+          (total, section) =>
+            total + this.getSectionScore(section.Id ?? 0, progressList),
+          0
+        ) / sections.length
+      : 0;
+  }
+
+  public getCurriculumPerformance(
+    subjectIds: number[],
+    progressList: IProgress[]
+  ): number {
+    const sections = this.getCurriculumSections(subjectIds);
+    return sections.length
+      ? sections.reduce(
+          (total, section) =>
+            total + this.getSectionScore(section.Id ?? 0, progressList),
+          0
+        ) / sections.length
+      : 0;
+  }
+
   public getPerfPerStandard(progressList: IProgress[]): IChildNode[] {
     const standardMap = new Map<number, { score: number; count: number }>();
     progressList.forEach((p) => {
@@ -149,8 +199,9 @@ export class DashboardServiceHelper {
       }
       let std = standardMap.get(p.standard!)!;
 
-      std.score += p.quiz + p.fillblanks + p.truefalse + p.shortquestion;
-      std.count += 4;
+      const scores = this.getAssessmentScores(p);
+      std.score += scores.reduce((sum, score) => sum + score, 0);
+      std.count += scores.length;
     });
 
     return Array.from(standardMap.entries()).map(([standard, data]) => ({
@@ -169,8 +220,9 @@ export class DashboardServiceHelper {
       }
       let subj = subjectMap.get(p.subject!)!;
 
-      subj.score += p.quiz + p.fillblanks + p.truefalse + p.shortquestion;
-      subj.count += 4;
+      const scores = this.getAssessmentScores(p);
+      subj.score += scores.reduce((sum, score) => sum + score, 0);
+      subj.count += scores.length;
     });
 
     return Array.from(subjectMap.entries()).map(([subject, data]) => ({
@@ -188,8 +240,9 @@ export class DashboardServiceHelper {
         studentMap.set(p.student!, { score: 0, count: 0 });
       }
       let student = studentMap.get(p.student!)!;
-      student.score += p.quiz + p.fillblanks + p.truefalse + p.shortquestion;
-      student.count += 4;
+      const scores = this.getAssessmentScores(p);
+      student.score += scores.reduce((sum, score) => sum + score, 0);
+      student.count += scores.length;
     });
 
     return Array.from(studentMap.entries()).map(([student, data]) => ({
@@ -207,8 +260,9 @@ export class DashboardServiceHelper {
         lessonMap.set(p.lesson!, { score: 0, count: 0 });
       }
       let lesson = lessonMap.get(p.lesson!)!;
-      lesson.score += p.quiz + p.fillblanks + p.truefalse + p.shortquestion;
-      lesson.count += 4;
+      const scores = this.getAssessmentScores(p);
+      lesson.score += scores.reduce((sum, score) => sum + score, 0);
+      lesson.count += scores.length;
     });
 
     return Array.from(lessonMap.entries()).map(([lessonId, data]) => {
@@ -224,20 +278,36 @@ export class DashboardServiceHelper {
   public getPerfPerLessonSection(progressList: IProgress[]): IChildNode[] {
     const lessonSectionMap = new Map<
       number,
-      { score: number; count: number; quiz?: number; fillblanks?: number; truefalse?: number; shortquestion?: number }
+      {
+        score: number;
+        count: number;
+        quiz?: number;
+        fillblanks?: number;
+        truefalse?: number;
+        shortquestion?: number;
+        matchcolumns?: number;
+        longanswer?: number;
+      }
     >();
     progressList.forEach((p) => {
       if (!lessonSectionMap.has(p.lessonsection!)) {
         lessonSectionMap.set(p.lessonsection!, { score: 0, count: 0 });
       }
       let lessonsection = lessonSectionMap.get(p.lessonsection!)!;
-      lessonsection.score += p.quiz + p.fillblanks + p.truefalse + p.shortquestion;
-      lessonsection.count += 4;
+      const scores = this.getAssessmentScores(p);
+      lessonsection.score += scores.reduce((sum, score) => sum + score, 0);
+      lessonsection.count += scores.length;
       
       lessonsection.quiz = p.quiz;
       lessonsection.fillblanks = p.fillblanks;
       lessonsection.truefalse = p.truefalse;
       lessonsection.shortquestion = p.shortquestion;
+      if (typeof p.matchcolumns === 'number') {
+        lessonsection.matchcolumns = p.matchcolumns;
+      }
+      if (typeof p.longanswer === 'number') {
+        lessonsection.longanswer = p.longanswer;
+      }
     });
 
     return Array.from(lessonSectionMap.entries()).map(
@@ -248,16 +318,35 @@ export class DashboardServiceHelper {
             this.lessonsections.find((s) => s.Id === lessonsectionId)?.name ||
             'Unknown',
           score: data.score / data.count,
-          quiz: (data as any).quiz,
-          fillblanks: (data as any).fillblanks,
-          truefalse: (data as any).truefalse,
-          shortquestion: (data as any).shortquestion,
+          quiz: data.quiz,
+          fillblanks: data.fillblanks,
+          truefalse: data.truefalse,
+          shortquestion: data.shortquestion,
+          matchcolumns: data.matchcolumns,
+          longanswer: data.longanswer,
           expanded: false,
         };
       }
     );
   }
 
+  private getAssessmentScores(progress: IProgress): number[] {
+    return [
+      progress.quiz,
+      progress.fillblanks,
+      progress.truefalse,
+      progress.shortquestion,
+      ...(typeof progress.matchcolumns === 'number'
+        ? [progress.matchcolumns]
+        : []),
+      ...(typeof progress.longanswer === 'number'
+        ? [progress.longanswer]
+        : []),
+    ].filter(
+      (score): score is number =>
+        typeof score === 'number' && Number.isFinite(score)
+    );
+  }
   
   
   

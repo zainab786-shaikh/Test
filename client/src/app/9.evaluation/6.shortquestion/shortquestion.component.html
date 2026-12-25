@@ -50,9 +50,10 @@
       </mat-card>
     </div>
 
-    <div class="button-container" *ngIf="short_questions.length > 0">
+    <div class="button-container evaluation-actions" *ngIf="short_questions.length > 0">
       <button 
         mat-raised-button 
+        class="submit-button"
         color="primary" 
         (click)="submitAnswers()" 
         [disabled]="!isAnyAnswerEntered()"
@@ -66,7 +67,7 @@
       >
         {{isInteractive() ? 'Stop Interactive' : 'Start Interactive'}}
       </button>
-      <button mat-raised-button color="primary" (click)="resetShortQuestion()">
+      <button mat-raised-button class="reset-button" color="primary" (click)="resetShortQuestion()">
         Reset
       </button>
     </div>

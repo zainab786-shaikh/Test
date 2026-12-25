@@ -68,10 +68,22 @@ export class ProgressService {
       map((data: IProgress[]) => {
         return data.map(progress => ({
           ...progress,
-          score: (progress.quiz + progress.fillblanks + progress.truefalse + progress.shortquestion) / 4 
+          score: this.getScores(progress).reduce((sum, score) => sum + score, 0) /
+            this.getScores(progress).length,
         }));
       })
     );
+  }
+
+  private getScores(progress: IProgress): number[] {
+    return [
+      progress.quiz,
+      progress.fillblanks,
+      progress.truefalse,
+      progress.shortquestion,
+      ...(typeof progress.matchcolumns === 'number' ? [progress.matchcolumns] : []),
+      ...(typeof progress.longanswer === 'number' ? [progress.longanswer] : []),
+    ];
   }
 
 

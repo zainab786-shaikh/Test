@@ -156,6 +156,50 @@ export class ControllerLessonSection extends BaseController {
     }
   }
 
+  @httpGet("/:Id/matchcolumns")
+  async getMatchColumns(@request() req: Request, @response() res: Response) {
+    try {
+      const lessonSection = await this.serviceLessonSection.get(
+        +req.params.Id
+      );
+      if (!lessonSection) {
+        return res
+          .status(HttpStatusCode.NOT_FOUND)
+          .json({ message: "Lesson section not found" });
+      }
+
+      this.setCommonHeaders(res);
+      return res
+        .status(HttpStatusCode.OK)
+        .json(lessonSection.matchcolumns ?? "[]");
+    } catch (error: any) {
+      this.logger.error(error);
+      return this.handleError(error, res);
+    }
+  }
+
+  @httpGet("/:Id/longanswers")
+  async getLongAnswers(@request() req: Request, @response() res: Response) {
+    try {
+      const lessonSection = await this.serviceLessonSection.get(
+        +req.params.Id
+      );
+      if (!lessonSection) {
+        return res
+          .status(HttpStatusCode.NOT_FOUND)
+          .json({ message: "Lesson section not found" });
+      }
+
+      this.setCommonHeaders(res);
+      return res
+        .status(HttpStatusCode.OK)
+        .json(lessonSection.longanswers ?? "[]");
+    } catch (error: any) {
+      this.logger.error(error);
+      return this.handleError(error, res);
+    }
+  }
+
   @httpGet("/subject/:subjectId/lesson/:lessonId/")
   async getAll(@request() req: Request, @response() res: Response) {
     try {

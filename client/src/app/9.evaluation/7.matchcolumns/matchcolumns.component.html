@@ -1,0 +1,79 @@
+<mat-card class="quiz-container">
+  <mat-card-title>Match the Columns</mat-card-title>
+  <mat-card-content>
+    <p *ngIf="loading">Loading matching questions...</p>
+    <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <div *ngIf="!loading && !errorMessage">
+      <div class="match-row" *ngFor="let question of questions; let index = index">
+        <span class="match-prompt">{{ index + 1 }}. {{ question.column_a }}</span>
+        <div class="match-control">
+          <mat-form-field appearance="outline">
+            <mat-label>Choose a match</mat-label>
+            <mat-select
+              [(ngModel)]="answers[question.id]"
+              [disabled]="submitted || !isControlEnabled(index)"
+              panelClass="match-options-panel"
+            >
+              <mat-option *ngFor="let option of options" [value]="option">
+                {{ option }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button
+            mat-button
+            type="button"
+            [disabled]="!isInteractiveMode || submitted"
+            (click)="submitAnswerVoice(index)"
+          >
+            Speak answer
+          </button>
+        </div>
+      </div>
+      <p *ngIf="voiceMessage" class="voice-message" aria-live="polite">
+        {{ voiceMessage }}
+      </p>
+      <div class="answer-key">
+        <h3>Answer key</h3>
+        <ol>
+          <li *ngFor="let question of questions">
+            {{ question.column_a }} — {{ question.column_b }}
+          </li>
+        </ol>
+      </div>
+      <p *ngIf="submitted" class="result-message" aria-live="polite">
+        {{ resultMessage }}
+      </p>
+      <div class="button-container evaluation-actions">
+        <button
+          mat-raised-button
+          class="submit-button"
+          color="primary"
+          type="button"
+          [disabled]="submitted || !hasAnyAnswer"
+          (click)="submit()"
+        >
+          Submit
+        </button>
+        <button
+          mat-raised-button
+          class="interactive-button"
+          type="button"
+          [disabled]="submitted || !questions.length"
+          [attr.aria-pressed]="isInteractiveMode"
+          (click)="toggleInteractiveMode()"
+        >
+          {{ isInteractiveMode ? 'Stop Interactive' : 'Start Interactive' }}
+        </button>
+        <button
+          mat-raised-button
+          class="reset-button"
+          type="button"
+          (click)="reset()"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

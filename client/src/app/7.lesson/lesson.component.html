@@ -9,7 +9,7 @@
         <p class="subtitle">Manage subject lessons</p>
       </div>
     </div>
-    <div class="header-actions">
+    <div class="header-actions" *ngIf="!isGeneratedContent">
       <button class="btn-primary" (click)="toggleForm()">
         <mat-icon>{{ isFormVisible ? 'close' : 'add' }}</mat-icon>
         <span>{{ isFormVisible ? 'Cancel' : 'New Lesson' }}</span>
@@ -19,7 +19,7 @@
 
   <main class="page-content">
     
-    <div class="section-card form-section" *ngIf="isFormVisible">
+    <div class="section-card form-section" *ngIf="isFormVisible && !isGeneratedContent">
       <div class="section-header">
         <div class="section-title">
           <div class="icon-wrapper">
@@ -72,16 +72,16 @@
             <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
             <td mat-cell *matCellDef="let element" class="actions-cell">
               <div class="action-buttons">
-                <button class="action-btn edit-btn" (click)="editLesson(element)" matTooltip="Edit">
+                <button *ngIf="!element.isGenerated" class="action-btn edit-btn" (click)="editLesson(element)" matTooltip="Edit">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="action-btn delete-btn" (click)="deleteLesson(element.Id)" matTooltip="Delete">
+                <button *ngIf="!element.isGenerated" class="action-btn delete-btn" (click)="deleteLesson(element.Id)" matTooltip="Delete">
                   <mat-icon>delete</mat-icon>
                 </button>
                 <button class="action-btn list-btn" (click)="onLessonSections(element.Id)" matTooltip="Lesson Sections">
                   <mat-icon>list_alt</mat-icon>
                 </button>
-                <button class="action-btn worksheet-btn" (click)="onGenerateWorksheet(element.Id)" matTooltip="Generate Worksheet" style="color: #4f46e5;">
+                <button *ngIf="isWorksheetAdmin" class="action-btn worksheet-btn" (click)="onGenerateWorksheet(element.Id)" matTooltip="Generate Worksheet" style="color: #4f46e5;">
                   <mat-icon>picture_as_pdf</mat-icon>
                 </button>
               </div>

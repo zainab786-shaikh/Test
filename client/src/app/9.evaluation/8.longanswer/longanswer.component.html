@@ -1,0 +1,76 @@
+<mat-card class="quiz-container">
+  <mat-card-title>Long Answer</mat-card-title>
+  <mat-card-content>
+  <p *ngIf="loading">Loading long-answer questions...</p>
+  <p *ngIf="checking" aria-live="polite">Checking your answers...</p>
+  <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+  <div *ngIf="!loading && !errorMessage">
+    <div *ngFor="let question of questions; let index = index" class="question">
+      <p>{{ question.question }}</p>
+      <mat-form-field appearance="outline" class="answer-field">
+        <mat-label>Your answer</mat-label>
+        <textarea
+          matInput
+          [(ngModel)]="question.userAnswer"
+          [disabled]="submitted || checking || !isControlEnabled(index)"
+          rows="5"
+        ></textarea>
+      </mat-form-field>
+      <button
+        mat-button
+        type="button"
+        [disabled]="!isInteractiveMode || submitted || checking"
+        (click)="submitAnswerVoice(index)"
+      >
+        Speak answer
+      </button>
+    </div>
+    <p *ngIf="voiceMessage" class="voice-message" aria-live="polite">
+      {{ voiceMessage }}
+    </p>
+    <div class="answer-key">
+      <h3>Answer key</h3>
+      <ol>
+        <li *ngFor="let question of questions">
+          {{ question.answer }}
+        </li>
+      </ol>
+    </div>
+    <div class="button-container evaluation-actions">
+      <button
+        mat-raised-button
+        class="submit-button"
+        color="primary"
+        type="button"
+        [disabled]="!canSubmit || checking || submitted"
+        (click)="submit()"
+      >
+        Submit
+      </button>
+      <button
+        mat-raised-button
+        class="interactive-button"
+        type="button"
+        [disabled]="submitted || checking || !questions.length"
+        [attr.aria-pressed]="isInteractiveMode"
+        (click)="toggleInteractiveMode()"
+      >
+        {{ isInteractiveMode ? 'Stop Interactive' : 'Start Interactive' }}
+      </button>
+      <button
+        mat-raised-button
+        class="reset-button"
+        type="button"
+        [disabled]="checking"
+        (click)="reset()"
+      >
+        Reset
+      </button>
+    </div>
+    <p *ngIf="submitted" class="result-message" aria-live="polite">
+      {{ resultMessage }}
+    </p>
+  </div>
+  </mat-card-content>
+</mat-card>

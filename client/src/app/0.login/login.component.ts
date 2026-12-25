@@ -93,7 +93,6 @@ export class LoginComponent {
 
     this.memberLoginForm = this.fb.group({
       uniqueLoginId: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-      fullName: ['', [Validators.required, Validators.minLength(2)]],
       password: ['', Validators.required],
     });
 
@@ -258,9 +257,9 @@ export class LoginComponent {
     this.errorMessage = '';
     this.successMessage = '';
 
-    const { uniqueLoginId, fullName, password } = this.memberLoginForm.value;
+    const { uniqueLoginId, password } = this.memberLoginForm.value;
     this.loginService
-      .loginWithKeycloak(uniqueLoginId.trim(), fullName.trim(), password)
+      .loginWithKeycloak(uniqueLoginId.trim(), password)
       .subscribe({
         next: (resp) => {
           this.isLoading = false;
@@ -290,7 +289,7 @@ export class LoginComponent {
         error: (err) => {
           this.isLoading = false;
           this.errorMessage =
-            err?.error?.message || 'Invalid ID, full name, or password.';
+            err?.error?.message || 'Invalid ID or password.';
         },
       });
   }

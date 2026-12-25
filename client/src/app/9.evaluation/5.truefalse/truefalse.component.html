@@ -6,7 +6,7 @@
     <div *ngFor="let eachTrueFalse of trueFalseQuestions; let questionIndex = index" class="quiz-item">
       <mat-card class="sub-card" [class.disabled-card]="!isControlEnabled(questionIndex)">
         <p>{{ eachTrueFalse.question }}</p>
-        <p>{{ eachTrueFalse.answer }}</p>
+        <p class="answer-text">{{ eachTrueFalse.answer }}</p>
         <mat-radio-group [(ngModel)]="eachTrueFalse.selectedAnswer">
           <mat-radio-button [value]="true">True</mat-radio-button>
           <mat-radio-button [value]="false">False</mat-radio-button>
@@ -51,9 +51,10 @@
         </div>
       </mat-card>
     </div>
-    <div class="button-container">
+    <div class="button-container evaluation-actions">
       <button
         mat-raised-button
+        class="submit-button"
         color="primary"
         (click)="submitAnswers()"
         [disabled]="!isAnyAnswerSelected()"
@@ -67,7 +68,7 @@
       >
         {{isInteractive() ? 'Stop Interactive' : 'Start Interactive'}}
       </button>
-      <button mat-raised-button color="primary" (click)="resetTrueFalse()">
+      <button mat-raised-button class="reset-button" color="primary" (click)="resetTrueFalse()">
         Reset
       </button>
     </div>

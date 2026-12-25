@@ -52,6 +52,7 @@ const TYPES = {
   ServiceWorksheet: Symbol("ServiceWorksheet"),
   RepoWorksheet: Symbol("RepoWorksheet"),
   RepoWorksheetQuestion: Symbol("RepoWorksheetQuestion"),
+  RepoWorksheetPaper: Symbol("RepoWorksheetPaper"),
 
   ControllerAuth: Symbol("ControllerAuth"),
   KeycloakService: Symbol("KeycloakService"),

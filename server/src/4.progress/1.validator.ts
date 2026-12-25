@@ -8,6 +8,8 @@ const progressSchema = z.object({
   fillblanks: z.number().max(100),
   truefalse: z.number().max(100),
   shortquestion: z.number().max(100),
+  matchcolumns: z.number().min(0).max(100).nullable().optional(),
+  longanswer: z.number().min(0).max(100).nullable().optional(),
   school: z.number().min(1).max(9999).nullable().optional(),
   standard: z.number().min(1).max(9999).nullable().optional(),
   student: z.number().min(1).max(9999).nullable().optional(),

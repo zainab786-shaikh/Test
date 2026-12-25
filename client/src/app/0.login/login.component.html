@@ -70,21 +70,6 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Full Name</mat-label>
-          <input
-            matInput
-            type="text"
-            formControlName="fullName"
-            placeholder="Registered full name"
-            required
-          />
-          <mat-icon matSuffix class="field-icon">person</mat-icon>
-          <mat-error *ngIf="memberLoginForm.get('fullName')?.invalid && memberLoginForm.get('fullName')?.touched">
-            Full name is required
-          </mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
           <mat-label>Password</mat-label>
           <input
             matInput

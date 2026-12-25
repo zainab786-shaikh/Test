@@ -19,7 +19,6 @@ import {
 import { createRateLimiter } from "../common/middleware/rate-limit.middleware";
 import {
   hmacAadhaar,
-  normalizeName,
   verifyAadhaarHmac,
 } from "../common/utility/aadhaar-crypto";
 import TYPES from "../ioc/types";
@@ -135,7 +134,6 @@ export class ControllerAuth extends BaseController {
   /**
    * Student & Teacher login through Keycloak using:
    * - uniqueLoginId (6-digit ID)
-   * - fullName (verified securely on backend)
    * - password (verified strictly by Keycloak — never manually in DB!)
    *
    * Note: Existing Admin login POST /v1/logindetail/validate is completely untouched.
@@ -143,7 +141,7 @@ export class ControllerAuth extends BaseController {
   @httpPost("/login", loginRateLimiter, validateKeycloakLogin)
   async login(@request() req: Request, @response() res: Response) {
     try {
-      const { uniqueLoginId, fullName, password } = req.body;
+      const { uniqueLoginId, password } = req.body;
       const sequelize = this.getSequelize();
       const UserProfileModel = sequelize.model(DTOUserProfile.name) as typeof DTOUserProfile;
 
@@ -156,19 +154,13 @@ export class ControllerAuth extends BaseController {
       if (!profile || !profileValues || profileValues.account_status !== "active" || !profileValues.keycloak_user_id) {
         return res
           .status(HttpStatusCode.UNAUTHORIZED)
-          .json({ message: "Invalid ID, full name, or password." });
+          .json({ message: "Invalid ID or password." });
       }
 
       if (profileValues.role !== "student" && profileValues.role !== "teacher") {
         return res
           .status(HttpStatusCode.UNAUTHORIZED)
-          .json({ message: "Invalid ID, full name, or password." });
-      }
-
-      if (normalizeName(fullName) !== normalizeName(profileValues.full_name)) {
-        return res
-          .status(HttpStatusCode.UNAUTHORIZED)
-          .json({ message: "Invalid ID, full name, or password." });
+          .json({ message: "Invalid ID or password." });
       }
 
       const authResult = await this.keycloakService.authenticateWithPassword(
@@ -200,7 +192,7 @@ export class ControllerAuth extends BaseController {
       if (!authResult.ok || !authResult.tokens) {
         return res
           .status(HttpStatusCode.UNAUTHORIZED)
-          .json({ message: "Invalid ID, full name, or password." });
+          .json({ message: "Invalid ID or password." });
       }
 
       const user = await this.buildUserPayload(profile);

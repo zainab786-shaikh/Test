@@ -8,4 +8,7 @@ export interface ILessonSection {
   shortquestion: string;
   subject?: number;
   lesson?: number;
+  isGenerated?: boolean;
+  matchcolumns?: string;
+  longanswers?: string;
 }

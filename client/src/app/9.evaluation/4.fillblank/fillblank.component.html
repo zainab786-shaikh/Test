@@ -6,8 +6,9 @@
     <div *ngFor="let eachFillBlank of fillBlanks; let questionIndex = index" class="quiz-item">
       <mat-card class="sub-card" [class.disabled-card]="!isControlEnabled(questionIndex)">
         <p>
-          <span>{{ eachFillBlank.question.split("______")[0] }}</span>
+          <span>{{ questionParts(eachFillBlank.question)[0] }}</span>
           <mat-select
+            *ngIf="eachFillBlank.options?.length; else freeTextAnswer"
             [(ngModel)]="eachFillBlank.selectedAnswer"
             class="blank-dropdown"
           >
@@ -18,29 +19,37 @@
               {{ option }}
             </mat-option>
           </mat-select>
-          <span>{{ eachFillBlank.question.split("______")[1] }}</span>
+          <ng-template #freeTextAnswer>
+            <input
+              type="text"
+              [(ngModel)]="eachFillBlank.user_answer"
+              [disabled]="eachFillBlank.answered"
+              aria-label="Your answer"
+            />
+          </ng-template>
+          <span>{{ questionParts(eachFillBlank.question)[1] }}</span>
         </p>
-        <p>{{ eachFillBlank.answer }}</p>
+        <p class="answer-text">{{ getCorrectAnswer(eachFillBlank) }}</p>
         <mat-icon
           *ngIf="eachFillBlank.answered"
           [ngClass]="{
               'success-icon':
                 eachFillBlank.answered &&
-                eachFillBlank.selectedAnswer === eachFillBlank.answer,
+                isCorrectAnswer(eachFillBlank),
               'error-icon':
                 eachFillBlank.answered &&
-                eachFillBlank.selectedAnswer !== eachFillBlank.answer
+                !isCorrectAnswer(eachFillBlank)
           }"
         >
-          {{ eachFillBlank.selectedAnswer === eachFillBlank.answer ?
+          {{ isCorrectAnswer(eachFillBlank) ?
           "check_circle" : "cancel" }}
         </mat-icon>
         <div
           *ngIf="eachFillBlank.answered && eachFillBlank.feedback"
           class="feedback-message"
           [ngClass]="{
-            'correct-feedback': eachFillBlank.selectedAnswer === eachFillBlank.answer,
-            'wrong-feedback': eachFillBlank.selectedAnswer !== eachFillBlank.answer
+            'correct-feedback': isCorrectAnswer(eachFillBlank),
+            'wrong-feedback': !isCorrectAnswer(eachFillBlank)
           }"
         >
           {{ eachFillBlank.feedback }}
@@ -60,9 +69,10 @@
         </div>
       </mat-card>
     </div>
-    <div class="button-container">
+    <div class="button-container evaluation-actions">
       <button
         mat-raised-button
+        class="submit-button"
         color="primary"
         (click)="submitAnswers()"
         [disabled]="!isAnyAnswerSelected()"
@@ -76,7 +86,7 @@
       >
         {{isInteractive() ? 'Stop Interactive' : 'Start Interactive'}}
       </button>
-      <button mat-raised-button color="primary" (click)="resetFillBlank()">
+      <button mat-raised-button class="reset-button" color="primary" (click)="resetFillBlank()">
         Reset
       </button>
     </div>

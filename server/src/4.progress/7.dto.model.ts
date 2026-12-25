@@ -7,6 +7,8 @@ export class DTOProgress extends Model {
   fillblanks!: number;
   truefalse!: number;
   shortquestion!: number;
+  declare matchcolumns?: number | null;
+  declare longanswer?: number | null;
   school?: number;
   standard?: number;
   student?: number;
@@ -42,6 +44,16 @@ export const initDTOProgressModel = (
       shortquestion: {
         type: DataTypes.INTEGER,
         allowNull: false,
+      },
+      matchcolumns: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        defaultValue: null,
+      },
+      longanswer: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        defaultValue: null,
       },
       school: {
         type: DataTypes.INTEGER,
