@@ -95,6 +95,47 @@ export class ControllerWorksheet extends BaseController {
     }
   }
 
+  @httpGet(
+    "/answer-key/worksheet/:worksheetId/student/:studentNumber",
+    authMiddleware,
+    requireRole("admin")
+  )
+  async getAnswerKeyByWorksheetAndStudent(
+    @request() req: Request,
+    @response() res: Response
+  ) {
+    try {
+      const worksheetId = Number(req.params.worksheetId);
+      const studentNumber = Number(req.params.studentNumber);
+      if (
+        !Number.isSafeInteger(worksheetId) ||
+        worksheetId < 1 ||
+        !Number.isSafeInteger(studentNumber) ||
+        studentNumber < 1
+      ) {
+        return res
+          .status(HttpStatusCode.BAD_REQUEST)
+          .json({ message: "Worksheet ID and student number must be positive integers." });
+      }
+
+      const result =
+        await this.serviceWorksheet.getAnswerKeyByWorksheetAndStudent(
+          worksheetId,
+          studentNumber
+        );
+      this.setCommonHeaders(res);
+      if (!result) {
+        return res
+          .status(HttpStatusCode.NOT_FOUND)
+          .json({ message: "No paper exists for this worksheet and student number." });
+      }
+      return res.status(HttpStatusCode.OK).json(result);
+    } catch (error: any) {
+      this.logger.error(error);
+      return this.handleError(error, res);
+    }
+  }
+
   @httpGet("/download/:id", authMiddleware, requireRole("admin"))
   async download(@request() req: Request, @response() res: Response) {
     try {

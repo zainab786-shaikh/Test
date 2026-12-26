@@ -26,4 +26,13 @@ export interface IServiceWorksheet {
   getAnswerKeyByCode(
     paperCode: string
   ): Promise<{ paperCode: string; answerKey: WorksheetAnswerKey } | null>;
+  getAnswerKeyByWorksheetAndStudent(
+    worksheetId: number,
+    studentNumber: number
+  ): Promise<{
+    worksheetId: number;
+    studentNumber: number;
+    paperCode: string;
+    answerKey: WorksheetAnswerKey;
+  } | null>;
 }

@@ -28,4 +28,8 @@ export interface IRepoWorksheetPaper {
     transaction?: Transaction
   ): Promise<IWorksheetPaper | null>;
   getByCode(paperCode: string): Promise<IWorksheetPaper | null>;
+  getByWorksheetAndStudent(
+    worksheetId: number,
+    studentNumber: number
+  ): Promise<IWorksheetPaper | null>;
 }

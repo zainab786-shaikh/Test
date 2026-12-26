@@ -166,6 +166,22 @@ export class RepoWorksheetPaperImpl implements IRepoWorksheetPaper {
       : null;
   }
 
+  async getByWorksheetAndStudent(
+    worksheetId: number,
+    studentNumber: number
+  ): Promise<IWorksheetPaper | null> {
+    const PaperModel = this.getModel(DTOWorksheetPaper);
+    const found = await PaperModel.findOne({
+      where: {
+        worksheet_id: worksheetId,
+        student_number: studentNumber,
+      },
+    });
+    return found?.dataValues
+      ? this.convertToObject(found.dataValues)
+      : null;
+  }
+
   private convertToObject(values: DTOWorksheetPaper): IWorksheetPaper {
     return {
       Id: values.Id,

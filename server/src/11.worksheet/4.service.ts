@@ -119,6 +119,28 @@ export class WorksheetServiceImpl implements IServiceWorksheet {
     return { paperCode: paper.paper_code, answerKey: paper.answer_key };
   }
 
+  async getAnswerKeyByWorksheetAndStudent(
+    worksheetId: number,
+    studentNumber: number
+  ): Promise<{
+    worksheetId: number;
+    studentNumber: number;
+    paperCode: string;
+    answerKey: WorksheetAnswerKey;
+  } | null> {
+    const paper = await this.repoWorksheetPaper.getByWorksheetAndStudent(
+      worksheetId,
+      studentNumber
+    );
+    if (!paper) return null;
+    return {
+      worksheetId: paper.worksheet_id,
+      studentNumber: paper.student_number,
+      paperCode: paper.paper_code,
+      answerKey: paper.answer_key,
+    };
+  }
+
   async createWorksheet(
     teacherId: number | null,
     config: { lessonId: number; studentCount: number }
